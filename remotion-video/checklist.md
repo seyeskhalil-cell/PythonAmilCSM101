@@ -26,6 +26,8 @@ Faceless animated YouTube channel: informative "how everyday things are made" vi
 
 ## Each video
 - [ ] 7. Write the story scene by scene; wait for "go"
+  - How Chocolate Is Made: `videos/how-chocolate-is-made/script_v1.md` written (13 scenes, ~2:40), sources in `sources.md`. **Waiting for go + narration choice.**
+  - Note: step 4 (style pick) skipped for now at your request; this video uses the v1 look.
 - [ ] 8. Animate it in Remotion
 - [ ] 9. Review in Remotion Studio; apply plain-English fixes
 - [ ] 10. Export MP4
@@ -42,3 +44,4 @@ Faceless animated YouTube channel: informative "how everyday things are made" vi
   Pushed to GitHub: branch `remotion-video` in seyeskhalil-cell/PythonAmilCSM101.
 - 2026-11-29: Step 2 done. CLAUDE.md v1 rulebook created.
 - 2026-11-29: Step 3 done. Chocolate test v1 rendered. Channel name: keeping "How It Becomes" ("How It's Made" is a TV trademark; "Raw to Ready" is a PBS show).
+- 2026-11-29: Step 7 started for How Chocolate Is Made. Script v1 + sources written.
