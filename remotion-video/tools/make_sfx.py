@@ -104,7 +104,7 @@ for i, fr in enumerate([523.25, 659.25, 783.99, 1046.5]):
 save("sting", st, 0.6)
 
 # music bed: light plucky loop, C–Am–F–G at 96 BPM, ~165 s
-bpm = 96; beat = 60 / bpm; total = 165
+bpm = 96; beat = 60 / bpm; total = 220
 mus = np.zeros(int(SR * total))
 def pluck(fr, dur=0.5, vol=1.0):
     return vol * tone(fr, dur, 7, ((1, 1), (2, .35), (3, .12)))
@@ -123,7 +123,7 @@ fade_n = int(SR*3); mus[-fade_n:] *= np.linspace(1, 0, fade_n)
 save("music_bed", mus, 0.5)
 
 # longer hum for full videos
-tt = t(170)
+tt = t(220)
 hum = (np.sin(2*np.pi*60*tt) + .5*np.sin(2*np.pi*120*tt)) + lp(rng.standard_normal(len(tt)), 200) * 3
 save("hum_long", hum, 0.25)
 print("v2 ok")

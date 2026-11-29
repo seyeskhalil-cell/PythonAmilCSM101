@@ -3,6 +3,7 @@ import {AbsoluteFill, Composition, interpolate, useCurrentFrame} from 'remotion'
 import {ChocolateTest_v1} from './videos/chocolate-test/ChocolateTest_v1';
 import {StyleTest_v1} from './videos/style-test/StyleTest_v1';
 import {LOOKS} from './videos/style-test/looks';
+import {HowChocolate_v1, TOTAL as CHOC_TOTAL} from './videos/how-chocolate-is-made/HowChocolate_v1';
 
 const Hello: React.FC = () => {
   const frame = useCurrentFrame();
@@ -21,5 +22,6 @@ export const RemotionRoot: React.FC = () => (
     {LOOKS.map((l) => (
       <Composition key={l.id} id={`Style-${l.id}-v1`} component={StyleTest_v1} defaultProps={{lookId: l.id}} durationInFrames={300} fps={30} width={1920} height={1080} />
     ))}
+    <Composition id="HowChocolate-v1" component={HowChocolate_v1} durationInFrames={CHOC_TOTAL} fps={30} width={1920} height={1080} />
   </>
 );

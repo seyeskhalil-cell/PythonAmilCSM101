@@ -69,17 +69,17 @@ export const S2Pod: React.FC = () => {
   const toLeft = p(f, 380, 410, eIO);
   const pie = useSpring(f, 392, 13);
   const treeX = -toCenter * 900;
-  const podX = lerp(toCenter, 690, 960) - toLeft * 420;
-  const podY = lerp(toCenter, lerp(fall, 620, 800), 560);
+  const podX = lerp(toCenter, 620, 960) - toLeft * 420;
+  const podY = lerp(toCenter, lerp(fall, 740, 820), 560);
   const podS = lerp(toCenter, 1, 2.3) * lerp(toLeft, 1, 0.75);
   return (
     <AbsoluteFill>
       <Backdrop glow={0.35} glowColor="#5E6A3A" />
       <ClaySvg>
-        <g transform={`translate(${treeX} 0)`} opacity={1 - toCenter}>
+        <g transform={`translate(${treeX} 90)`} opacity={1 - toCenter}>
           <rect x={560} y={60} width={130} height={830} rx={50} fill={K.woodDark} />
           <path d="M 620 260 Q 470 170 380 120" stroke={K.woodDark} strokeWidth={46} fill="none" strokeLinecap="round" />
-          {[[420, 110, 150], [620, 40, 190], [850, 110, 160], [300, 230, 110], [960, 250, 110]].map(([x, y, r], i) => (
+          {[[420, 150, 140], [620, 100, 170], [850, 150, 150], [300, 250, 110], [960, 270, 110]].map(([x, y, r], i) => (
             <circle key={i} cx={x + sway(i)} cy={y} r={r} fill={i % 2 ? K.leaf : K.leafDark} />
           ))}
           <g transform={`translate(${540} 440) rotate(${-14 + sway(1)})`}>
@@ -107,20 +107,22 @@ export const S2Pod: React.FC = () => {
             </g>
           ) : (
             <>
-              {[...Array(30)].map((_, i) => {
-                const col = i % 5;
-                const row = Math.floor(i / 5);
-                if (col === 2 && row === 2) return null;
-                return <ellipse key={i} cx={(col - 2) * 15} cy={(row - 2.5) * 26} rx={9} ry={12} fill={K.pulp} />;
+              <g transform={`translate(${-open * 70} 0) rotate(${-open * 35})`}>
+                <path d="M 0 -96 A 52 96 0 0 0 0 96 Z" fill={K.podYellow} />
+                <path d="M -4 -80 A 38 80 0 0 0 -4 80 Z" fill={K.pulp} opacity={0.8} />
+              </g>
+              <g transform={`translate(${open * 70} 0) rotate(${open * 35})`}>
+                <path d="M 0 -96 A 52 96 0 0 1 0 96 Z" fill={K.podYellow} />
+                <path d="M 4 -80 A 38 80 0 0 1 4 80 Z" fill={K.pulp} opacity={0.8} />
+              </g>
+              <ellipse rx={48} ry={86} fill={K.pulp} />
+              {[...Array(26)].map((_, i) => {
+                const a = i * 2.4;
+                const r = 0.25 + 0.75 * Math.sqrt(i / 26);
+                return <ellipse key={i} cx={Math.cos(a) * 34 * r} cy={Math.sin(a) * 72 * r} rx={9} ry={12} fill="#E6D3C8" />;
               })}
-              <g transform="translate(0 -10) scale(0.12)">
+              <g transform="translate(0 -4) scale(0.13)">
                 <Nub f={f} color={K.pulp} mood="happy" />
-              </g>
-              <g transform={`translate(${-open * 60} 0) rotate(${-open * 30})`}>
-                <path d="M 0 -96 A 52 96 0 0 0 0 96 L -10 96 A 40 90 0 0 1 -10 -96 Z" fill={K.podYellow} />
-              </g>
-              <g transform={`translate(${open * 60} 0) rotate(${open * 30})`}>
-                <path d="M 0 -96 A 52 96 0 0 1 0 96 L 10 96 A 40 90 0 0 0 10 -96 Z" fill={K.podYellow} />
               </g>
             </>
           )}
@@ -278,9 +280,9 @@ export const S5Ship: React.FC = () => {
       <Backdrop glow={0.2} />
       <ClaySvg>
         {f < 64 && (
-          <g transform={`translate(960 640) scale(${1 / stamp(20)}, ${stamp(34) > 1 ? 1 / stamp(34) : stamp(48) > 1 ? 1 / stamp(48) : 1})`}>
+          <g transform={`translate(960 640) scale(${stamp(20) * stamp(34) * stamp(48)}, ${1 / (stamp(20) * stamp(34) * stamp(48))})`}>
             <g transform="translate(0 -230) scale(0.55)">
-              <Nub f={f} color={K.roasted === '' ? K.rawBean : K.rawBean} mood="happy" />
+              <Nub f={f} color={K.rawBean} mood="happy" />
             </g>
             <path d="M -200 -170 Q 0 -230 200 -170 L 230 220 Q 0 260 -230 220 Z" fill={K.burlap} />
             {f >= 20 && (

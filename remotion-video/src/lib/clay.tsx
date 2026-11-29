@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {createContext, useContext} from 'react';
 import {AbsoluteFill, Audio, Easing, Sequence, interpolate, interpolateColors, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {LOOKS, LookCtx, LookFilters} from '../videos/style-test/looks';
 import {Eye, Hat} from '../videos/style-test/StyleTest_v1'; // also loads the bundled font
@@ -21,8 +21,16 @@ export const K = {
 };
 export const FONT = 'HIB, Inter Display, sans-serif';
 
+/** Time-stretch for a scene authored at one length but fitted to the voice at another:
+ * value = authoredFrames / actualFrames. 1 = no stretch. */
+export const StretchCtx = createContext(1);
+/** Scene-local frame after stretch (not held). */
+export const useT = () => useCurrentFrame() * useContext(StretchCtx);
 /** Animation frame held "on twos" (CLAUDE.md §3). Audio uses real frames. */
-export const useF = () => Math.floor(useCurrentFrame() / CLAY.step) * CLAY.step;
+export const useF = () => {
+  const t = useT();
+  return Math.floor(t / CLAY.step) * CLAY.step;
+};
 /** 0→1 progress between frames a and b, clamped. */
 export const p = (f: number, a: number, b: number, ease?: (t: number) => number) =>
   interpolate(f, [a, b], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease});
@@ -90,7 +98,7 @@ export const Caption: React.FC<{cues: Cue[]; size?: number}> = ({cues, size = 11
 
 /** Plain, readable fact line at the bottom (carries what narration would say). */
 export const Fact: React.FC<{cues: Cue[]}> = ({cues}) => {
-  const f = useCurrentFrame();
+  const f = useT();
   const c = current(f, cues);
   if (!c || !c[1]) return null;
   const o = p(f, c[0], c[0] + 8);
@@ -194,12 +202,15 @@ export const Glove: React.FC<{rot?: number}> = ({rot = 0}) => (
 );
 
 export type SfxCue = {src: string; at: number; vol?: number; dur?: number; loop?: boolean};
-export const Sfx: React.FC<{cues: SfxCue[]}> = ({cues}) => (
+export const Sfx: React.FC<{cues: SfxCue[]}> = ({cues}) => {
+  const k = useContext(StretchCtx);
+  return (
   <>
     {cues.map((s, i) => (
-      <Sequence key={i} from={s.at} durationInFrames={s.dur ?? 60} layout="none">
+      <Sequence key={i} from={Math.round(s.at / k)} durationInFrames={Math.round((s.dur ?? 60) / (s.loop ? k : 1))} layout="none">
         <Audio src={staticFile(`sfx/${s.src}.wav`)} volume={s.vol ?? 1} loop={s.loop} />
       </Sequence>
     ))}
   </>
-);
+  );
+};
