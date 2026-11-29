@@ -31,6 +31,8 @@ Faceless animated YouTube channel: informative "how everyday things are made" vi
   - How Chocolate Is Made: `videos/how-chocolate-is-made/script_v1.md` written (13 scenes, ~2:40), sources in `sources.md`. **Waiting for go + narration choice.**
   - Note: step 4 (style pick) skipped for now at your request; this video uses the v1 look.
 - [ ] 8. Animate it in Remotion
+  - Chocolate (clay): in progress. Shared clay toolkit `src/lib/clay.tsx`, scenes 1–6 drafted.
+  - Narration added: `videos/how-chocolate-is-made/narration_v1.md` → you voice it in ElevenLabs; scene lengths will follow the audio.
 - [ ] 9. Review in Remotion Studio; apply plain-English fixes
 - [ ] 10. Export MP4
 - [ ] 11. 3 thumbnails + 5 titles
@@ -49,6 +51,7 @@ Faceless animated YouTube channel: informative "how everyday things are made" vi
 - 2026-11-29: Step 7 started for How Chocolate Is Made. Script v1 + sources written.
 - 2026-11-29: Step 4 renders done (5 looks). Clay picked.
 - 2026-11-29: Step 5 done. CLAUDE.md rewritten for clay (v2).
+- 2026-11-29: Step 8 started (clay). Narration script written for ElevenLabs.
 
 ## Backlog / ideas
 - **Battles format (new):** specific historical battles ("The Battle of X"), comedic lines,

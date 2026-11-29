@@ -38,7 +38,7 @@ new FontFace('HIB', `url(${staticFile('fonts/InterDisplay-Black.otf')})`)
   })
   .catch(() => continueRender(fontHandle));
 
-const Hat: React.FC<{s?: number}> = ({s = 1}) => {
+export const Hat: React.FC<{s?: number}> = ({s = 1}) => {
   const {C, outline} = useLook();
   return (
     <g transform={`scale(${s})`}>
@@ -49,7 +49,7 @@ const Hat: React.FC<{s?: number}> = ({s = 1}) => {
   );
 };
 
-const Eye: React.FC<{dx: number; y: number; blink: number; look: 'l' | 'r' | 'c'; dizzy: boolean; f: number}> = ({dx, y, blink, look, dizzy, f}) => {
+export const Eye: React.FC<{dx: number; y: number; blink: number; look: 'l' | 'r' | 'c'; dizzy: boolean; f: number}> = ({dx, y, blink, look, dizzy, f}) => {
   const L = useLook();
   const {C} = L;
   if (dizzy)
@@ -74,7 +74,7 @@ const Eye: React.FC<{dx: number; y: number; blink: number; look: 'l' | 'r' | 'c'
   );
 };
 
-const Nub: React.FC<{color: string; squash?: number; mood?: string; sweat?: number; shellCrack?: number; f: number}> = ({
+export const Nub: React.FC<{color: string; squash?: number; mood?: string; sweat?: number; shellCrack?: number; f: number}> = ({
   color,
   squash = 1,
   mood = 'happy',
@@ -133,7 +133,7 @@ const Nub: React.FC<{color: string; squash?: number; mood?: string; sweat?: numb
   );
 };
 
-const Flames: React.FC<{f: number}> = ({f}) => {
+export const Flames: React.FC<{f: number}> = ({f}) => {
   const {C, outline} = useLook();
   return (
     <g>
@@ -150,7 +150,7 @@ const Flames: React.FC<{f: number}> = ({f}) => {
   );
 };
 
-const Roller: React.FC<{x: number; dir: number; f: number}> = ({x, dir, f}) => {
+export const Roller: React.FC<{x: number; dir: number; f: number}> = ({x, dir, f}) => {
   const {C, outline} = useLook();
   return (
     <g transform={`translate(${x} 0) rotate(${dir * f * 14})`}>
