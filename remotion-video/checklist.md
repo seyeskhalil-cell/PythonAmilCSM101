@@ -53,3 +53,4 @@ Faceless animated YouTube channel: informative "how everyday things are made" vi
   bridging fun-cartoon storytelling and detailed military history. Same pipeline (script → go →
   animate → review → export). Open: same channel or a second channel? Own look and characters,
   no copying of existing history channels. Fact-check against real historical sources.
+- **Finance channel: "How to Actually Trade"** (saved): full outline in `ideas/finance-how-to-actually-trade.md`.
