@@ -9,10 +9,11 @@ Faceless animated YouTube channel: informative "how everyday things are made" vi
   - Studio runs with `npx remotion studio src/index.ts` → http://localhost:3000
   - Rendering uses the preinstalled headless Chromium (`remotion.config.ts`), because the
     cloud container can't download Remotion's own browser.
-  - Note: in the cloud session the Studio is only reachable inside the container. To use it
-    in your own browser, run it on your computer after cloning the repo (`npm install`,
-    then `npx remotion studio src/index.ts`).
-- [ ] 2. Create CLAUDE.md rulebook (look, characters, motion, sound): waiting for reference thumbnails
+  - No computer available, so reviews (step 9) happen via rendered MP4s and still frames
+    sent in chat instead of Studio.
+- [x] 2. Create CLAUDE.md rulebook (look, characters, motion, sound)
+  - v1 written from reference thumbnails (principles only: one big word, one emotion,
+    dark scene + single glowing light). Original mascot "Nub", a living chunk of raw material.
 - [ ] 3. Make a 10-second test video with synced sound effects
 
 ## Make it ours
@@ -36,3 +37,4 @@ Faceless animated YouTube channel: informative "how everyday things are made" vi
 ## Log
 - 2026-11-29: Step 1 done. Studio verified running (screenshot check).
   Pushed to GitHub: branch `remotion-video` in seyeskhalil-cell/PythonAmilCSM101.
+- 2026-11-29: Step 2 done. CLAUDE.md v1 rulebook created.
