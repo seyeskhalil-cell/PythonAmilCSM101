@@ -14,7 +14,10 @@ Faceless animated YouTube channel: informative "how everyday things are made" vi
 - [x] 2. Create CLAUDE.md rulebook (look, characters, motion, sound)
   - v1 written from reference thumbnails (principles only: one big word, one emotion,
     dark scene + single glowing light). Original mascot "Nub", a living chunk of raw material.
-- [ ] 3. Make a 10-second test video with synced sound effects
+- [x] 3. Make a 10-second test video with synced sound effects
+  - Chocolate: bean → roasted → cracked → ground → moulded → bar. `renders/chocolate-test_v1.mp4`
+  - SFX generated from scratch (`tools/make_sfx.py`), timed from the same table as the animation.
+  - Sources: `videos/chocolate-test/sources.md`
 
 ## Make it ours
 - [ ] 4. Remake the test in 5 styles (pixel art, paper cutout, ink wash, 1930s cartoon, clay); pick one
@@ -38,3 +41,4 @@ Faceless animated YouTube channel: informative "how everyday things are made" vi
 - 2026-11-29: Step 1 done. Studio verified running (screenshot check).
   Pushed to GitHub: branch `remotion-video` in seyeskhalil-cell/PythonAmilCSM101.
 - 2026-11-29: Step 2 done. CLAUDE.md v1 rulebook created.
+- 2026-11-29: Step 3 done. Chocolate test v1 rendered. Channel name: keeping "How It Becomes" ("How It's Made" is a TV trademark; "Raw to Ready" is a PBS show).

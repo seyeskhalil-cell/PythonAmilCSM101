@@ -1,5 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Composition, interpolate, useCurrentFrame} from 'remotion';
+import {ChocolateTest_v1} from './videos/chocolate-test/ChocolateTest_v1';
 
 const Hello: React.FC = () => {
   const frame = useCurrentFrame();
@@ -12,5 +13,8 @@ const Hello: React.FC = () => {
 };
 
 export const RemotionRoot: React.FC = () => (
-  <Composition id="Hello" component={Hello} durationInFrames={60} fps={30} width={1280} height={720} />
+  <>
+    <Composition id="Hello" component={Hello} durationInFrames={60} fps={30} width={1280} height={720} />
+    <Composition id="ChocolateTest-v1" component={ChocolateTest_v1} durationInFrames={300} fps={30} width={1920} height={1080} />
+  </>
 );
