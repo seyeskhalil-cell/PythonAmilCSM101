@@ -35,4 +35,4 @@ Faceless animated YouTube channel: informative "how everyday things are made" vi
 
 ## Log
 - 2026-11-29: Step 1 done. Studio verified running (screenshot check).
-  GitHub push still blocked (Claude GitHub App lacks access to the repo); commits are local only.
+  Pushed to GitHub: branch `remotion-video` in seyeskhalil-cell/PythonAmilCSM101.
