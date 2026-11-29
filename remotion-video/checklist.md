@@ -45,3 +45,9 @@ Faceless animated YouTube channel: informative "how everyday things are made" vi
 - 2026-11-29: Step 2 done. CLAUDE.md v1 rulebook created.
 - 2026-11-29: Step 3 done. Chocolate test v1 rendered. Channel name: keeping "How It Becomes" ("How It's Made" is a TV trademark; "Raw to Ready" is a PBS show).
 - 2026-11-29: Step 7 started for How Chocolate Is Made. Script v1 + sources written.
+
+## Backlog / ideas
+- **Battles format (new):** specific historical battles ("The Battle of X"), comedic lines,
+  bridging fun-cartoon storytelling and detailed military history. Same pipeline (script → go →
+  animate → review → export). Open: same channel or a second channel? Own look and characters,
+  no copying of existing history channels. Fact-check against real historical sources.

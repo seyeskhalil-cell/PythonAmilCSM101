@@ -61,3 +61,9 @@ hum = (np.sin(2 * np.pi * 60 * tt) + .5 * np.sin(2 * np.pi * 120 * tt) + .25 * n
 hum += lp(rng.standard_normal(len(tt)), 200) * 3
 save("hum", hum, 0.25)
 print("ok")
+
+# crackle: old film / vinyl surface noise (1930s look)
+tt = t(10.5); hiss = lp(rng.standard_normal(len(tt)), 3) * 0.08
+pops = (rng.random(len(tt)) > 0.9985) * rng.standard_normal(len(tt)) * 3
+save("crackle", hiss + lp(pops, 2), 0.3)
+print("crackle ok")
