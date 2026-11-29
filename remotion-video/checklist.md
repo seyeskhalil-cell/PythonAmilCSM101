@@ -21,6 +21,7 @@ Faceless animated YouTube channel: informative "how everyday things are made" vi
 
 ## Make it ours
 - [ ] 4. Remake the test in 5 styles (pixel art, paper cutout, ink wash, 1930s cartoon, clay); pick one
+  - All 5 rendered: `renders/style-<look>_v1.mp4` (same story/timing/SFX). **Waiting for your pick.**
 - [ ] 5. Rewrite CLAUDE.md around the chosen style
 - [ ] 6. Screenshots of high-view/low-sub "how it's made" channels → 10 video ideas
 
@@ -45,6 +46,7 @@ Faceless animated YouTube channel: informative "how everyday things are made" vi
 - 2026-11-29: Step 2 done. CLAUDE.md v1 rulebook created.
 - 2026-11-29: Step 3 done. Chocolate test v1 rendered. Channel name: keeping "How It Becomes" ("How It's Made" is a TV trademark; "Raw to Ready" is a PBS show).
 - 2026-11-29: Step 7 started for How Chocolate Is Made. Script v1 + sources written.
+- 2026-11-29: Step 4 renders done (5 looks). Waiting for pick.
 
 ## Backlog / ideas
 - **Battles format (new):** specific historical battles ("The Battle of X"), comedic lines,
