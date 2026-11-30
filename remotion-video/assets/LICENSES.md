@@ -14,3 +14,5 @@
 "Carefree" Kevin MacLeod (incompetech.com)
 Licensed under Creative Commons: By Attribution 4.0 License
 http://creativecommons.org/licenses/by/4.0/
+| `public/fonts/ArchitectsDaughter.woff2` | Architects Daughter by Kimberly Geswein (via @fontsource) | SIL Open Font License 1.1 |
+| `public/fonts/Caveat-Bold.woff2` | Caveat by Impallari Type (via @fontsource) | SIL Open Font License 1.1 |

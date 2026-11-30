@@ -127,3 +127,11 @@ tt = t(220)
 hum = (np.sin(2*np.pi*60*tt) + .5*np.sin(2*np.pi*120*tt)) + lp(rng.standard_normal(len(tt)), 200) * 3
 save("hum_long", hum, 0.25)
 print("v2 ok")
+
+# ---------- v3 additions: sketch style ----------
+tt = t(1.2)
+n = hp(rng.standard_normal(len(tt)), 3)
+strokes = (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 5.5 * tt + 2 * np.sin(2 * np.pi * 1.3 * tt))))
+save("scribble", lp(n, 2) * lp(strokes, 400) * (0.7 + 0.3 * lp(rng.random(len(tt)), 800)), 0.35)
+tt = t(0.25); save("pencil_tap", hp(rng.standard_normal(len(tt)), 2) * np.exp(-tt * 60) + 0.3 * np.sin(2*np.pi*600*tt)*np.exp(-tt*50), 0.5)
+print("v3 ok")
