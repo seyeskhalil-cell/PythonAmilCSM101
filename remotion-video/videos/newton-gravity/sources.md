@@ -10,3 +10,13 @@
 | Halley's 1684 visit, "an ellipse", couldn't find the calculation, sent proof in Nov (De motu) (7) | [APS: This Month in Physics History](https://www.aps.org/apsnews/2000/07/isaac-newton-principia), [Britannica: Halley](https://www.britannica.com/biography/Edmond-Halley) |
 | Principia 1687; Halley paid printing costs; Hooke claimed priority on inverse square (8) | [Cambridge University Library](https://exhibitions.lib.cam.ac.uk/linesofthought/?p=164), [Britannica: Halley](https://www.britannica.com/biography/Edmond-Halley), [APS](https://www.aps.org/apsnews/2000/07/isaac-newton-principia) |
 | F = G·m₁m₂/r² is modern notation; G was measured later (Cavendish 1798) (9) | [Britannica: Newton's law of gravity](https://www.britannica.com/science/gravity-physics/Newtons-law-of-gravity) |
+
+## Added for v2 (derivation)
+| Claim (v2 scene) | Sources / check |
+|---|---|
+| Kepler's third law T² ∝ r³, published 1619 (*Harmonices Mundi*) (6) | [Britannica: Kepler's laws](https://www.britannica.com/science/Keplers-laws-of-planetary-motion) |
+| Circular orbit: a = v²/r, v = 2πr/T → a = 4π²r/T²; with T² ∝ r³ → a ∝ 1/r² (7–8) | Standard derivation (simplified to circles); Newton proved the general elliptical case in the Principia ([Britannica: Newton's law of gravity](https://www.britannica.com/science/gravity-physics/Newtons-law-of-gravity)) |
+| Moon test numbers: r ≈ 384,400 km (≈ 60.3 Earth radii), T ≈ 27.32 d → 4π²r/T² ≈ 0.00272 m/s²; 9.81/3600 ≈ 0.00273 m/s² (9) | Computed in `tools`-free check (Python): 0.002724 vs 0.002725. [Britannica](https://www.britannica.com/science/gravity-physics/Newtons-law-of-gravity) |
+| Objects fall at the same rate without air (feather & hammer) (10) | Galileo; demonstrated on the Moon by Apollo 15 (1971) ([NASA](https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo_15_feather_drop.html)) |
+| Cavendish torsion balance, 1798; measured Earth's density (5.448, printed 5.48 due to an arithmetic slip); implies G ≈ 6.74×10⁻¹¹ vs modern 6.674×10⁻¹¹; "G" symbol came later (12) | [APS: Cavendish weighs the world](https://aps.org/apsnews/2008/06/1798-cavendish-weighs-world), [Wikipedia: Cavendish experiment](https://en.wikipedia.org/wiki/Cavendish_experiment) |
+| Earth's mass M = gR²/G ≈ 5.97×10²⁴ kg (12) | Computed: 9.81 × (6.371×10⁶ m)² / 6.674×10⁻¹¹ = 5.97×10²⁴ kg |

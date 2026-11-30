@@ -64,4 +64,4 @@ Faceless animated YouTube channel: informative "how everyday things are made" vi
   animate → review → export). Open: same channel or a second channel? Own look and characters,
   no copying of existing history channels. Fact-check against real historical sources.
 - **Finance channel: "How to Actually Trade"** (saved): full outline in `ideas/finance-how-to-actually-trade.md`.
-- **Newton: how he discovered gravity** (sketch/blueprint style, separate video): style test `renders/sketch-test_v1.mp4`. Style approved. Script v1 + clean narration + sources in `videos/newton-gravity/`. **Waiting for go + voiceover.**
+- **Newton: how he discovered gravity** (sketch/blueprint style, separate video): style test `renders/sketch-test_v1.mp4`. Style approved. Script v1 (story) → **v2 in-depth with the derivation** (~5:00–5:30) + clean `narration_v2.md` + sources in `videos/newton-gravity/`. **Waiting for go + voiceover.**
