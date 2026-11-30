@@ -134,7 +134,7 @@ export const S2Pod: React.FC = () => {
             <path d={arc(200, 2 * Math.PI * 0.383, 2 * Math.PI * 0.486)} fill={K.teal} />
             <text x={150} y={-200} fontFamily="HIB" fontSize={44} fill={K.amber}>Côte d'Ivoire</text>
             <text x={160} y={150} fontFamily="HIB" fontSize={44} fill={K.teal}>Ghana</text>
-            <text x={-280} y={190} fontFamily="HIB" fontSize={44} fill={K.paper}>Rest of world</text>
+            <text x={-280} y={190} fontFamily="HIB" fontSize={44} fill={K.label}>Rest of world</text>
           </g>
         )}
         <Bubble x={1300} y={330} text="Morning!" f={f} at={262} until={380} />
@@ -256,7 +256,7 @@ export const S4Dry: React.FC = () => {
         <g transform="translate(1660 640)">
           <rect x={-46} y={-170} width={92} height={340} rx={40} fill={K.tray} />
           <rect x={-30} y={150 - 300 * meter} width={60} height={300 * meter} rx={24} fill={K.teal} />
-          <text x={0} y={240} textAnchor="middle" fontFamily="HIB" fontSize={56} fill={K.paper}>
+          <text x={0} y={240} textAnchor="middle" fontFamily="HIB" fontSize={56} fill={K.label}>
             {f >= 200 ? '≈7%' : 'WATER'}
           </text>
         </g>
@@ -355,7 +355,7 @@ export const S6Roast: React.FC = () => {
           <rect x={-26} y={-150} width={52} height={250} rx={26} fill={K.paper} />
           <rect x={-12} y={90 - 220 * (0.3 + 0.6 * t)} width={24} height={220 * (0.3 + 0.6 * t)} rx={12} fill={K.red} />
           <circle cy={110} r={44} fill={K.red} />
-          <text x={0} y={220} textAnchor="middle" fontFamily="HIB" fontSize={50} fill={K.paper}>
+          <text x={0} y={220} textAnchor="middle" fontFamily="HIB" fontSize={50} fill={K.label}>
             105–150 °C
           </text>
         </g>

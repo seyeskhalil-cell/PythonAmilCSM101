@@ -121,7 +121,7 @@ export const S8Grind: React.FC = () => {
           <g transform={`translate(1520 470) scale(${pie})`}>
             <circle r={150} fill={K.nib} />
             <path d={arc(150, 0, 2 * Math.PI * 0.53)} fill={K.hat} />
-            <text x={0} y={230} textAnchor="middle" fontFamily="HIB" fontSize={54} fill={K.paper}>
+            <text x={0} y={230} textAnchor="middle" fontFamily="HIB" fontSize={54} fill={K.label}>
               ≈ HALF FAT
             </text>
             <text x={60} y={-10} textAnchor="middle" fontFamily="HIB" fontSize={36} fill={K.ink}>
@@ -190,7 +190,7 @@ export const S9Refine: React.FC = () => {
               return <rect key={i} x={(random(`mx${i}`) - 0.5) * 220 - sz / 2} y={(random(`my${i}`) - 0.5) * 220 - sz / 2} width={sz} height={sz} rx={sz / 4} fill={K.choc} transform={`rotate(${i * 30})`} />;
             })}
             <circle r={170} fill="none" stroke={K.metal} strokeWidth={30} />
-            <text x={0} y={240} textAnchor="middle" fontFamily="HIB" fontSize={50} fill={K.paper}>
+            <text x={0} y={240} textAnchor="middle" fontFamily="HIB" fontSize={50} fill={K.label}>
               {f >= 380 ? '≈15–35 µm' : 'ZOOM'}
             </text>
           </g>
@@ -239,7 +239,7 @@ export const S10Conch: React.FC = () => {
           <circle r={110} fill={K.paper} />
           <rect x={-6} y={-90} width={12} height={90} rx={6} fill={K.ink} transform={`rotate(${f * (long ? 30 : 8)})`} />
           <rect x={-8} y={-60} width={16} height={60} rx={6} fill={K.ink} transform={`rotate(${f * (long ? 2.5 : 0.7)})`} />
-          <text x={0} y={180} textAnchor="middle" fontFamily="HIB" fontSize={50} fill={K.paper}>
+          <text x={0} y={180} textAnchor="middle" fontFamily="HIB" fontSize={50} fill={K.label}>
             {f < 280 ? 'HOURS…' : long ? 'UP TO 72 H' : 'A FEW HOURS'}
           </text>
         </g>
@@ -280,7 +280,7 @@ export const S11Temper: React.FC = () => {
               <text x={620} y={P2[1] - 30} textAnchor="middle" fontFamily="HIB" fontSize={48} fill={K.hat}>31–32 °C</text>
             </>
           )}
-          <text x={620} y={790} textAnchor="middle" fontFamily="HIB" fontSize={42} fill={K.paper}>
+          <text x={620} y={790} textAnchor="middle" fontFamily="HIB" fontSize={42} fill={K.label}>
             {f < 200 ? 'COOL…' : 'WARM AGAIN'}
           </text>
           {/* crystals: messy → neat */}
@@ -294,7 +294,7 @@ export const S11Temper: React.FC = () => {
                 const ry = (random(`cy${i}`) - 0.5) * 360;
                 return <rect key={i} x={-34} y={-34} width={68} height={68} rx={12} fill={snapIn > 0.5 ? K.hat : K.shell} transform={`translate(${lerp(snapIn, rx, gx)} ${lerp(snapIn, ry, gy)}) rotate(${lerp(snapIn, random(`cr${i}`) * 180, 0)})`} />;
               })}
-              <text x={0} y={320} textAnchor="middle" fontFamily="HIB" fontSize={48} fill={K.paper}>
+              <text x={0} y={320} textAnchor="middle" fontFamily="HIB" fontSize={48} fill={K.label}>
                 {f >= 470 ? 'STABLE CRYSTALS' : 'CRYSTALS'}
               </text>
             </g>
@@ -305,7 +305,7 @@ export const S11Temper: React.FC = () => {
             <g transform="translate(560 540) scale(0.85) rotate(-4)">
               <ChocBar f={f} dull />
             </g>
-            <text x={560} y={800} textAnchor="middle" fontFamily="HIB" fontSize={50} fill={K.paper}>NOT TEMPERED</text>
+            <text x={560} y={800} textAnchor="middle" fontFamily="HIB" fontSize={50} fill={K.label}>NOT TEMPERED</text>
             <g transform={`translate(1360 540) scale(0.85) rotate(4)`}>
               <ChocBar f={f} />
               <rect x={-300} y={-30} width={600} height={30} rx={15} fill="#fff" opacity={0.25} />

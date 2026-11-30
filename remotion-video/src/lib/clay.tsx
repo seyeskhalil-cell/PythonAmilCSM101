@@ -1,11 +1,16 @@
 import React, {createContext, useContext} from 'react';
-import {AbsoluteFill, Audio, Easing, Sequence, interpolate, interpolateColors, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {LOOKS, LookCtx, LookFilters} from '../videos/style-test/looks';
+import {AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, interpolateColors, random, spring, staticFile, useCurrentFrame} from 'remotion';
+import {LOOKS, Look, LookCtx, LookFilters} from '../videos/style-test/looks';
 import {Eye, Hat} from '../videos/style-test/StyleTest_v1'; // also loads the bundled font
 
 export const CLAY = LOOKS.find((l) => l.id === 'clay')!;
-export const K = {
-  ...CLAY.C,
+/** Paper cutout look as used for full videos: 15 drawings/s so it maps 1:1 onto a 15 fps render. */
+export const PAPER: Look = {...LOOKS.find((l) => l.id === 'paper')!, step: 2, filter: 'paperlite'};
+/** The look of the composition being rendered. Set by ThemeRoot before children render. */
+export const ACTIVE = {look: CLAY as Look};
+/** Scenes are authored in 30 fps frames, whatever fps the composition renders at. */
+export const AUTHOR_FPS = 30;
+const EXTRA = {
   leaf: '#5E9B45',
   leafDark: '#3F7432',
   podYellow: '#E9A93A',
@@ -19,17 +24,22 @@ export const K = {
   sugar: '#FFFDF7',
   red: '#D9483B',
 };
+// K is the live palette: base colors come from the active look (ThemeRoot reassigns them).
+export const K = {...CLAY.C, label: CLAY.C.paper, ...EXTRA};
 export const FONT = 'HIB, Inter Display, sans-serif';
 
 /** Time-stretch for a scene authored at one length but fitted to the voice at another:
  * value = authoredFrames / actualFrames. 1 = no stretch. */
 export const StretchCtx = createContext(1);
-/** Scene-local frame after stretch (not held). */
-export const useT = () => useCurrentFrame() * useContext(StretchCtx);
+/** Authored frames skipped at the start of a scene (e.g. audio that was cut from the front). */
+export const OffsetCtx = createContext(0);
+/** Scene-local authored frame (not held). */
+export const useT = () => useCurrentFrame() * useContext(StretchCtx) + useContext(OffsetCtx);
 /** Animation frame held "on twos" (CLAUDE.md §3). Audio uses real frames. */
 export const useF = () => {
   const t = useT();
-  return Math.floor(t / CLAY.step) * CLAY.step;
+  const st = ACTIVE.look.step;
+  return Math.floor(t / st) * st;
 };
 /** 0→1 progress between frames a and b, clamped. */
 export const p = (f: number, a: number, b: number, ease?: (t: number) => number) =>
@@ -38,33 +48,49 @@ export const lerp = (t: number, a: number, b: number) => a + (b - a) * t;
 export const eOut = Easing.out(Easing.cubic);
 export const eIn = Easing.in(Easing.cubic);
 export const eIO = Easing.inOut(Easing.cubic);
-export const useSpring = (f: number, at: number, damping = 13, dur?: number) => {
-  const {fps} = useVideoConfig();
-  return spring({frame: f - at, fps, config: {damping}, durationInFrames: dur});
-};
+export const useSpring = (f: number, at: number, damping = 13, dur?: number) =>
+  spring({frame: f - at, fps: AUTHOR_FPS, config: {damping}, durationInFrames: dur});
 
-export const ClayRoot: React.FC<{children: React.ReactNode}> = ({children}) => {
-  const frame = useCurrentFrame();
+/** Sets the active look + palette, then renders children with its SVG filters available.
+ * rate = authored frames per rendered frame (2 when a 30 fps-authored video renders at 15 fps). */
+export const ThemeRoot: React.FC<{look: Look; label: string; rate?: number; children: React.ReactNode}> = ({look, label, rate = 1, children}) => {
+  ACTIVE.look = look;
+  Object.assign(K, look.C, {label});
+  const frame = useCurrentFrame() * rate;
   return (
-    <LookCtx.Provider value={CLAY}>
+    <LookCtx.Provider value={look}>
       <AbsoluteFill style={{background: K.bg}}>
-        <LookFilters look={CLAY} frame={frame} />
+        <LookFilters look={look} frame={frame} />
         {children}
       </AbsoluteFill>
     </LookCtx.Provider>
   );
 };
+export const ClayRoot: React.FC<{children: React.ReactNode}> = ({children}) => (
+  <ThemeRoot look={CLAY} label={CLAY.C.paper}>
+    {children}
+  </ThemeRoot>
+);
+const fxUrl = () => `url(#fx-${ACTIVE.look.filter})`;
 
 /** Warm backdrop, spotlight pool and tabletop floor. glow 0..1 tints the pool with heat. */
-export const Backdrop: React.FC<{glow?: number; glowColor?: string; x?: number; y?: number; floor?: boolean}> = ({glow = 0, glowColor = K.glow, x = 50, y = 58, floor = true}) => (
+export const Backdrop: React.FC<{glow?: number; glowColor?: string; x?: number; y?: number; floor?: boolean}> = ({glow = 0, glowColor = K.glow, x = 50, y = 58, floor = true}) =>
+  ACTIVE.look.filter.startsWith('paper') ? (
+    // Cardboard: a pre-made texture image (cheap) + a soft colored light pool for heat.
+    <AbsoluteFill>
+      <Img src={staticFile('textures/cardboard.jpg')} style={{width: '100%', height: '100%'}} />
+      <AbsoluteFill style={{background: `radial-gradient(circle at ${x}% ${y}%, ${glowColor} 0%, rgba(0,0,0,0) 55%)`, opacity: 0.25 + 0.55 * glow}} />
+      {floor && <div style={{position: 'absolute', top: 870, width: '100%', height: 220, background: '#8C6A48', boxShadow: '0 -8px 14px rgba(40,25,15,0.35)'}} />}
+    </AbsoluteFill>
+  ) : (
   <AbsoluteFill style={{background: `radial-gradient(circle at ${x}% ${y}%, ${interpolateColors(glow, [0, 1], [K.bg2, glowColor])} 0%, ${K.bg} 70%)`}}>
     {floor && <div style={{position: 'absolute', top: 880, width: '100%', height: 200, background: K.ink, opacity: 0.45}} />}
   </AbsoluteFill>
-);
+  );
 
 /** Everything inside gets the clay filter (light, lumps, thumbprints, contact shadow). */
 export const ClaySvg: React.FC<{children: React.ReactNode; cam?: number; camX?: number; camY?: number}> = ({children, cam = 1, camX = 0, camY = 0}) => (
-  <AbsoluteFill style={{filter: 'url(#fx-clay)'}}>
+  <AbsoluteFill style={{filter: fxUrl()}}>
     <AbsoluteFill style={{transform: `translate(${camX}px, ${camY}px) scale(${cam})`}}>
       <svg viewBox="0 0 1920 1080" width="100%" height="100%">
         {children}
@@ -83,12 +109,29 @@ const current = (f: number, cues: Cue[]) => {
 /** Big clay word(s) at the top. cues: [frame, text]; '' hides. */
 export const Caption: React.FC<{cues: Cue[]; size?: number}> = ({cues, size = 112}) => {
   const f = useF();
-  const {fps} = useVideoConfig();
   const c = current(f, cues);
   if (!c || !c[1]) return null;
-  const s = spring({frame: f - c[0], fps, config: {damping: 12, mass: 0.6}});
+  const s = spring({frame: f - c[0], fps: AUTHOR_FPS, config: {damping: 12, mass: 0.6}});
+  if (ACTIVE.look.captionStyle === 'tiles') {
+    const text = c[1];
+    return (
+      <AbsoluteFill style={{filter: fxUrl()}}>
+        <div style={{position: 'absolute', top: 54, width: '100%', display: 'flex', justifyContent: 'center', gap: 6, fontFamily: FONT, fontSize: size * 0.8, transform: `scale(${0.6 + 0.4 * s}) rotate(${(1 - s) * -6}deg)`, opacity: s}}>
+          {text.split('').map((ch, i) =>
+            ch === ' ' ? (
+              <span key={i} style={{width: 28}} />
+            ) : (
+              <span key={i} style={{background: [K.paper, K.hat, K.teal, K.amber][i % 4], color: i % 4 === 0 ? K.ink : K.paper, padding: '0 12px', transform: `rotate(${(random(`r${text}${i}`) - 0.5) * 10}deg) translateY(${(random(`y${text}${i}`) - 0.5) * 12}px)`}}>
+                {ch}
+              </span>
+            ),
+          )}
+        </div>
+      </AbsoluteFill>
+    );
+  }
   return (
-    <AbsoluteFill style={{filter: 'url(#fx-clay)'}}>
+    <AbsoluteFill style={{filter: fxUrl()}}>
       <div style={{position: 'absolute', top: 58, width: '100%', textAlign: 'center', fontFamily: FONT, fontSize: size, color: K.hat, letterSpacing: 2, transform: `scale(${0.6 + 0.4 * s}) rotate(${(1 - s) * -6}deg)`, opacity: s}}>
         {c[1]}
       </div>
@@ -170,11 +213,10 @@ export const ChocBar: React.FC<{f: number; face?: boolean; wink?: boolean; dull?
 );
 
 export const Sparkles: React.FC<{f: number; at: number; pts: number[][]}> = ({f, at, pts}) => {
-  const {fps} = useVideoConfig();
   return (
     <g>
       {pts.map(([x, y], i) => {
-        const s = spring({frame: f - at - i * 3, fps, config: {damping: 9}});
+        const s = spring({frame: f - at - i * 3, fps: AUTHOR_FPS, config: {damping: 9}});
         return <path key={i} d="M 0 -30 L 8 -8 L 30 0 L 8 8 L 0 30 L -8 8 L -30 0 L -8 -8 Z" transform={`translate(${x} ${y}) scale(${s}) rotate(${f * 4})`} fill={K.amber} />;
       })}
     </g>
@@ -204,13 +246,19 @@ export const Glove: React.FC<{rot?: number}> = ({rot = 0}) => (
 export type SfxCue = {src: string; at: number; vol?: number; dur?: number; loop?: boolean};
 export const Sfx: React.FC<{cues: SfxCue[]}> = ({cues}) => {
   const k = useContext(StretchCtx);
+  const off = useContext(OffsetCtx);
   return (
   <>
-    {cues.map((s, i) => (
-      <Sequence key={i} from={Math.round(s.at / k)} durationInFrames={Math.round((s.dur ?? 60) / (s.loop ? k : 1))} layout="none">
+    {cues.map((s, i) => {
+      const at = s.at - off;
+      const dur = s.dur ?? 60;
+      if (at + (s.loop ? dur : 0) <= 0 || (!s.loop && at < 0)) return null;
+      return (
+      <Sequence key={i} from={Math.round(Math.max(0, at) / k)} durationInFrames={Math.max(1, Math.round((s.loop ? dur + Math.min(0, at) : dur) / k))} layout="none">
         <Audio src={staticFile(`sfx/${s.src}.wav`)} volume={s.vol ?? 1} loop={s.loop} />
       </Sequence>
-    ))}
+      );
+    })}
   </>
   );
 };

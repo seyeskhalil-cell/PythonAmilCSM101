@@ -28,7 +28,7 @@ export type Look = {
   font: string;
   captionSize: number;
   captionStyle: 'shadow' | 'tiles' | 'brush' | 'titlecard' | 'pixel' | 'clay';
-  filter: 'none' | 'pixel' | 'paper' | 'ink' | 'clay';
+  filter: 'none' | 'pixel' | 'paper' | 'paperlite' | 'ink' | 'clay';
   oldFilm?: boolean;
   rubberHose?: boolean; // pie-cut eyes, white gloves, bouncy arms
   brandMark: 'arrow' | 'seal';
@@ -149,6 +149,14 @@ export const LookFilters: React.FC<{look: Look; frame: number}> = ({look, frame}
               <feMergeNode in="fib3" />
             </feMerge>
             <feDropShadow in="tex" dx={7} dy={10} stdDeviation={5} floodColor="#2A1A10" floodOpacity={0.45} />
+          </filter>
+        )}
+        {look.filter === 'paperlite' && (
+          // Cheaper paper: torn-edge wobble + drop shadow only (fibers live in the background image).
+          <filter id="fx-paperlite" x="-3%" y="-3%" width="106%" height="106%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves={1} seed={boil + 1} result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale={6} result="cut" />
+            <feDropShadow in="cut" dx={6} dy={9} stdDeviation={4} floodColor="#2A1A10" floodOpacity={0.42} />
           </filter>
         )}
         {look.filter === 'ink' && (
