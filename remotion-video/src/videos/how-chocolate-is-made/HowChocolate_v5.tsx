@@ -4,7 +4,8 @@ import {AUTHOR_FPS, OffsetCtx, PAPER, StretchCtx, ThemeRoot} from '../../lib/cla
 import {D_A, S1Hook, S2Pod, S3Ferment, S4Dry, S5Ship, S6Roast} from './scenes_v1_a';
 import {S10Conch, S11Temper, S12Mould, S13Outro, S7Crack, S8Grind, S9Refine} from './scenes_v1_b';
 
-// v5 = v4 + a 1.2 s pause before every paragraph (owner feedback); music slowed 6% to fit.
+// v5 = v4 + a 1.2 s pause before every paragraph, speaker-aimed bubbles, and fast classical music
+// (Bach, Brandenburg No. 4, Allegro; Kevin MacLeod recording, CC BY 4.0) (owner feedback).
 // v4 = calmer mix: louder voice (-16 LUFS), SFX at 35%, no hum, piano bed (Kevin MacLeod "Gymnopedie No 1", CC BY 4.0).
 // v2: paper cutout look, rendered at 15 fps (scenes are authored in 30 fps frames),
 // voice = v1 take with the spoken scene labels cut out (chocolate_vo_v2.wav).
@@ -65,6 +66,6 @@ export const HowChocolate_v5: React.FC = () => (
     <Sequence from={Math.round(VO_AT / RATE)} name="Voice">
       <Audio src={staticFile('vo/chocolate_vo_v4_paused.wav')} />
     </Sequence>
-    <Audio src={staticFile('music/Gymnopedie_No_1.mp3')} playbackRate={0.94} volume={(fr) => (fr < VO_AT / RATE ? 0.5 : fr < VO_END - 5 ? 0.28 : 0.5 * Math.min(1, (TOTAL - fr) / (2 * FPS)))} />
+    <Audio src={staticFile('music/Brandenburg_No4_Allegro.mp3')} volume={(fr) => (fr < VO_AT / RATE ? 0.5 : fr < VO_END - 5 ? 0.2 : 0.5 * Math.min(1, (TOTAL - fr) / (2 * FPS)))} />
   </ThemeRoot>
 );

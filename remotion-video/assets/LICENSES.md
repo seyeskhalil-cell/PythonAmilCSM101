@@ -29,3 +29,9 @@ http://creativecommons.org/licenses/by/4.0/
 "Dreamer" Kevin MacLeod (incompetech.com)
 Licensed under Creative Commons: By Attribution 4.0 License
 http://creativecommons.org/licenses/by/4.0/
+| `public/music/Brandenburg_No4_Allegro.mp3` | "Brandenburg Concerto No. 4 in G, Movement I (Allegro), BWV 1049" (J.S. Bach, performed by Kevin MacLeod, incompetech.com) | CC BY 4.0, **credit required** |
+
+### Credit line for Newton v2 / chocolate v5 (copy as-is)
+"Brandenburg Concerto No. 4 in G, Movement I (Allegro), BWV 1049" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/

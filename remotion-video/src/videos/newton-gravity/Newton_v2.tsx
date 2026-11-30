@@ -3,7 +3,7 @@ import {Audio, Easing, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {Arrow, Cross, FPS, INK, Ink, Note, Person, Say, Sfx, SfxCue, SketchPage, SketchRoot, TITLE, lerp, p} from '../../lib/sketch';
 
 // How Newton Discovered Gravity v2 = v1 + a 1.2 s pause before every paragraph, and speech-bubble
-// tails that point at the speaker (owner feedback).
+// tails that point at the speaker, and fast classical music: Bach, Brandenburg No. 4 (owner feedback).
 // Beats stay in ORIGINAL voice seconds; shift() adds the inserted pauses.
 // Every beat is placed in VOICE seconds (from the transcript) via V().
 const VO_AT = 0.5; // voice starts 0.5 s in
@@ -312,7 +312,7 @@ export const Newton_v2: React.FC = () => {
       <Sequence from={V(0)} name="Voice">
         <Audio src={staticFile('vo/newton_vo_v2_paused.wav')} />
       </Sequence>
-      <Audio src={staticFile('music/Dreamer.mp3')} volume={(fr) => (fr < V(0) ? 0.45 : fr < V(VO_LEN) ? 0.26 : 0.45 * Math.min(1, (TOTAL - fr) / (2 * FPS)))} />
+      <Audio src={staticFile('music/Brandenburg_No4_Allegro.mp3')} volume={(fr) => (fr < V(0) ? 0.5 : fr < V(VO_LEN) ? 0.2 : 0.5 * Math.min(1, (TOTAL - fr) / (2 * FPS)))} />
       <Sfx cues={CUES.map(([t, s, v]) => [V(t), s, v])} />
     </SketchRoot>
   );
