@@ -65,7 +65,11 @@ It should feel like cut-paper shapes moved by hand on a cardboard table under a 
   timing table as the animation (see `T`/`SFX` in the style test) so they can't drift.
 - **Layers:** factory hum ambience (low) → SFX (clear, punchy) → light music bed.
   No narration for now; music can sit a bit higher, but never masks SFX.
-- **Levels:** peaks below −3 dBFS; check with `ffmpeg -af volumedetect` after each render.
+- **Mix (owner feedback, Nov 30):** go LIGHT on SFX. Narration is the loudest thing.
+  - Voice normalized to about −16 LUFS (`ffmpeg -af loudnorm=I=-16:TP=-1.5`), volume 1.
+  - SFX master gain 0.35 (`ThemeRoot sfxGain`), and no constant hum/ambience.
+  - Music: calm/serene piano by default, ~0.28 under the voice, up to ~0.5 in intro/outro, fade out at the end.
+  - Peaks below −1.5 dBFS; check with `ffmpeg -af volumedetect` after each render.
 - **Signature:** the rising **ding-whoosh** when Nub becomes the product (end of every video).
 - Paper-friendly SFX: rustles, flaps, pops and thuds suit the material; add them to
   `tools/make_sfx.py` as needed (regenerate, never hand-edit WAVs).

@@ -16,3 +16,10 @@ Licensed under Creative Commons: By Attribution 4.0 License
 http://creativecommons.org/licenses/by/4.0/
 | `public/fonts/ArchitectsDaughter.woff2` | Architects Daughter by Kimberly Geswein (via @fontsource) | SIL Open Font License 1.1 |
 | `public/fonts/Caveat-Bold.woff2` | Caveat by Impallari Type (via @fontsource) | SIL Open Font License 1.1 |
+| `public/music/Gymnopedie_No_1.mp3` | "Gymnopedie No 1" (Erik Satie, performed by Kevin MacLeod, incompetech.com) | CC BY 4.0, **credit required** |
+| `public/music/Dreamer.mp3`, `Touching_Moments_Two__Higher.mp3` | Kevin MacLeod (incompetech.com), spare calm piano options | CC BY 4.0, credit required if used |
+
+### Credit line for v4+ (copy as-is)
+"Gymnopedie No 1" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/

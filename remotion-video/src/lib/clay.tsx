@@ -7,7 +7,7 @@ export const CLAY = LOOKS.find((l) => l.id === 'clay')!;
 /** Paper cutout look as used for full videos: 15 drawings/s so it maps 1:1 onto a 15 fps render. */
 export const PAPER: Look = {...LOOKS.find((l) => l.id === 'paper')!, step: 2, filter: 'paperlite'};
 /** The look of the composition being rendered. Set by ThemeRoot before children render. */
-export const ACTIVE = {look: CLAY as Look};
+export const ACTIVE = {look: CLAY as Look, sfxGain: 1};
 /** Scenes are authored in 30 fps frames, whatever fps the composition renders at. */
 export const AUTHOR_FPS = 30;
 const EXTRA = {
@@ -53,8 +53,9 @@ export const useSpring = (f: number, at: number, damping = 13, dur?: number) =>
 
 /** Sets the active look + palette, then renders children with its SVG filters available.
  * rate = authored frames per rendered frame (2 when a 30 fps-authored video renders at 15 fps). */
-export const ThemeRoot: React.FC<{look: Look; label: string; rate?: number; children: React.ReactNode}> = ({look, label, rate = 1, children}) => {
+export const ThemeRoot: React.FC<{look: Look; label: string; rate?: number; sfxGain?: number; children: React.ReactNode}> = ({look, label, rate = 1, sfxGain = 1, children}) => {
   ACTIVE.look = look;
+  ACTIVE.sfxGain = sfxGain;
   Object.assign(K, look.C, {label});
   const frame = useCurrentFrame() * rate;
   return (
@@ -255,7 +256,7 @@ export const Sfx: React.FC<{cues: SfxCue[]}> = ({cues}) => {
       if (at + (s.loop ? dur : 0) <= 0 || (!s.loop && at < 0)) return null;
       return (
       <Sequence key={i} from={Math.round(Math.max(0, at) / k)} durationInFrames={Math.max(1, Math.round((s.loop ? dur + Math.min(0, at) : dur) / k))} layout="none">
-        <Audio src={staticFile(`sfx/${s.src}.wav`)} volume={s.vol ?? 1} loop={s.loop} />
+        <Audio src={staticFile(`sfx/${s.src}.wav`)} volume={(s.vol ?? 1) * ACTIVE.sfxGain} loop={s.loop} />
       </Sequence>
       );
     })}

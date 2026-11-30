@@ -6,6 +6,7 @@ import {LOOKS} from './videos/style-test/looks';
 import {HowChocolate_v1, TOTAL as CHOC_TOTAL} from './videos/how-chocolate-is-made/HowChocolate_v1';
 import {HowChocolate_v2, TOTAL as CHOC2_TOTAL, FPS as CHOC2_FPS} from './videos/how-chocolate-is-made/HowChocolate_v2';
 import {HowChocolate_v3} from './videos/how-chocolate-is-made/HowChocolate_v3';
+import {HowChocolate_v4} from './videos/how-chocolate-is-made/HowChocolate_v4';
 import {SketchTest_v1, SKETCH_FPS} from './videos/sketch-test/SketchTest_v1';
 
 const Hello: React.FC = () => {
@@ -29,5 +30,6 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="HowChocolate-v2" component={HowChocolate_v2} durationInFrames={CHOC2_TOTAL} fps={CHOC2_FPS} width={1920} height={1080} />
     <Composition id="SketchTest-v1" component={SketchTest_v1} durationInFrames={150} fps={SKETCH_FPS} width={1920} height={1080} />
     <Composition id="HowChocolate-v3" component={HowChocolate_v3} durationInFrames={CHOC2_TOTAL} fps={CHOC2_FPS} width={1920} height={1080} />
+    <Composition id="HowChocolate-v4" component={HowChocolate_v4} durationInFrames={CHOC2_TOTAL} fps={CHOC2_FPS} width={1920} height={1080} />
   </>
 );
