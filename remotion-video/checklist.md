@@ -57,6 +57,7 @@ Faceless animated YouTube channel: informative "how everyday things are made" vi
 - 2026-11-29: Step 8 started (clay). Narration script written for ElevenLabs.
 - 2026-11-29: Step 8 done. Chocolate v1 rendered (108 min render on 4 cores).
 - 2026-11-30: v2: switched to paper, removed spoken labels, faster rendering (15 fps, cheaper filter, half-res preview).
+- 2026-11-30: Chocolate v5 + Newton v2: 1.2 s pauses between paragraphs, speaker-aimed bubble tails, fast classical (Bach Brandenburg No. 4). Calm mix rules in CLAUDE.md.
 
 ## Backlog / ideas
 - **Battles format (new):** specific historical battles ("The Battle of X"), comedic lines,
