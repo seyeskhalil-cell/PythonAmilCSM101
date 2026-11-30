@@ -1,0 +1,12 @@
+# How Newton Discovered Gravity: sources
+
+| Claim (scene) | Sources |
+|---|---|
+| Apple-on-head is a myth; the real account is Stukeley's memoir (conversation 15 Apr 1726, published 1752); Conduitt also heard it from Newton (1, 3) | [Scientific American](https://www.scientificamerican.com/blog/observations/whats-the-real-story-with-newton-and-the-apple-see-for-yourself/), [History.com](https://www.history.com/news/did-an-apple-really-fall-on-isaac-newtons-head), [Royal Society manuscript via NBC](https://www.nbcnews.com/id/wbna34944738), [Stukeley text (physics.info)](https://physics.info/gravitation/quote-newton.shtml) |
+| Plague closed Cambridge 1665; Newton at Woolsthorpe 1665–67 (2) | [Linda Hall Library](https://www.lindahall.org/about/news/scientist-of-the-day/isaac-newton-4/), [Physics World](https://physicsworld.com/a/newtons-apple-the-birth-of-a/) (Stukeley writes 1666 for his retreat; sources differ on exact months) |
+| "Why not sideways or upwards… toward the centre of the Earth" (3) | Stukeley's memoir ([physics.info transcription](https://physics.info/gravitation/quote-newton.shtml)) |
+| Newton's cannon thought experiment → orbit (5) | Newton, *A Treatise of the System of the World* (1728); [NASA Stargaze](https://pwg.gsfc.nasa.gov/stargaze/Sgravity.htm) |
+| Moon ≈ 60 Earth radii; inverse square → 1/3600; Moon's acceleration ≈ 0.0027 m/s² matches (6) | [Britannica: Newton's law of gravity](https://www.britannica.com/science/gravity-physics/Newtons-law-of-gravity), [Newton's two Moon-tests (DIO)](https://www.dioi.org/kn/newtonmoontest.htm) (historians debate how precise his first test was) |
+| Halley's 1684 visit, "an ellipse", couldn't find the calculation, sent proof in Nov (De motu) (7) | [APS: This Month in Physics History](https://www.aps.org/apsnews/2000/07/isaac-newton-principia), [Britannica: Halley](https://www.britannica.com/biography/Edmond-Halley) |
+| Principia 1687; Halley paid printing costs; Hooke claimed priority on inverse square (8) | [Cambridge University Library](https://exhibitions.lib.cam.ac.uk/linesofthought/?p=164), [Britannica: Halley](https://www.britannica.com/biography/Edmond-Halley), [APS](https://www.aps.org/apsnews/2000/07/isaac-newton-principia) |
+| F = G·m₁m₂/r² is modern notation; G was measured later (Cavendish 1798) (9) | [Britannica: Newton's law of gravity](https://www.britannica.com/science/gravity-physics/Newtons-law-of-gravity) |
