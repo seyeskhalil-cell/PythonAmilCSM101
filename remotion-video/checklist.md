@@ -21,9 +21,9 @@ Faceless animated YouTube channel: informative "how everyday things are made" vi
 
 ## Make it ours
 - [x] 4. Remake the test in 5 styles (pixel art, paper cutout, ink wash, 1930s cartoon, clay); pick one
-  - All 5 rendered: `renders/style-<look>_v1.mp4`. **Picked: Clay.**
+  - All 5 rendered: `renders/style-<look>_v1.mp4`. Picked Clay, then **switched to Paper cutout** (v2).
 - [x] 5. Rewrite CLAUDE.md around the chosen style
-  - CLAUDE.md v2 (clay). v1 kept at `docs/CLAUDE_v1.md`.
+  - CLAUDE.md v2 (clay), now v3 (paper). Older versions in `docs/`.
 - [ ] 6. Screenshots of high-view/low-sub "how it's made" channels → 10 video ideas
 
 ## Each video
@@ -34,7 +34,9 @@ Faceless animated YouTube channel: informative "how everyday things are made" vi
   - Chocolate (clay): in progress. Shared clay toolkit `src/lib/clay.tsx`, scenes 1–6 drafted.
   - Narration added: `videos/how-chocolate-is-made/narration_v1.md` → you voice it in ElevenLabs; scene lengths will follow the audio.
 - [ ] 9. Review in Remotion Studio; apply plain-English fixes
-  - Chocolate v1 rendered (3:34): `renders/how-chocolate-is-made_v1.mp4`. **Waiting for your notes.**
+  - Chocolate v1 rendered (3:34, clay). Note: voice read the scene labels aloud.
+  - Chocolate v2: paper style, labels cut from the voice (verified by transcription), 15 fps.
+    Preview rendered in ~2 min (v1 took 108 min). **Waiting for your notes.**
 - [ ] 10. Export MP4
 - [ ] 11. 3 thumbnails + 5 titles
 
@@ -54,6 +56,7 @@ Faceless animated YouTube channel: informative "how everyday things are made" vi
 - 2026-11-29: Step 5 done. CLAUDE.md rewritten for clay (v2).
 - 2026-11-29: Step 8 started (clay). Narration script written for ElevenLabs.
 - 2026-11-29: Step 8 done. Chocolate v1 rendered (108 min render on 4 cores).
+- 2026-11-30: v2: switched to paper, removed spoken labels, faster rendering (15 fps, cheaper filter, half-res preview).
 
 ## Backlog / ideas
 - **Battles format (new):** specific historical battles ("The Battle of X"), comedic lines,
