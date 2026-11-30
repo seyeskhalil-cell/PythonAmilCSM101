@@ -2,7 +2,8 @@ import React from 'react';
 import {Audio, Easing, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {Arrow, Cross, FPS, INK, Ink, Note, Person, Say, Sfx, SfxCue, SketchPage, SketchRoot, TITLE, lerp, p} from '../../lib/sketch';
 
-// How Newton Discovered Gravity v2 = v1 + a 1.2 s pause before every paragraph (owner feedback).
+// How Newton Discovered Gravity v2 = v1 + a 1.2 s pause before every paragraph, and speech-bubble
+// tails that point at the speaker (owner feedback).
 // Beats stay in ORIGINAL voice seconds; shift() adds the inserted pauses.
 // Every beat is placed in VOICE seconds (from the transcript) via V().
 const VO_AT = 0.5; // voice starts 0.5 s in
@@ -207,10 +208,10 @@ const S7: React.FC<{f: number}> = ({f}) => {
       <Note x={960} y={140} text="1666 → 1684" f={f} a={V(101.2)} size={92} font={TITLE} anchor="middle" per={0.5} />
       <Person x={1520} y={620} f={f} a={V(104.4)} hat />
       <Note x={1520} y={900} text="Edmond Halley" f={f} a={V(105.6)} size={44} anchor="middle" />
-      <Say x={1420} y={350} text="Orbit shape?" f={f} a={V(108.0)} />
+      <Say x={1420} y={350} text="Orbit shape?" f={f} a={V(108.0)} tx={1520} ty={560} />
       <Person x={860} y={620} f={f} a={V(103.0)} wig flip />
-      <Say x={760} y={350} text="An ellipse." f={f} a={V(113.0)} />
-      <Ink d="M 760 470 m -110 0 a 110 50 0 1 0 220 0 a 110 50 0 1 0 -220 0" f={f} a={V(114.0)} b={V(115.0)} w={4} />
+      <Say x={700} y={300} text="An ellipse." f={f} a={V(113.0)} tx={860} ty={560} />
+      <Ink d="M 560 470 m -110 0 a 110 50 0 1 0 220 0 a 110 50 0 1 0 -220 0" f={f} a={V(114.0)} b={V(115.0)} w={4} />
       {papers > 0 &&
         [...Array(7)].map((_, i) => (
           <g key={i} transform={`translate(${370 + (i - 3) * 60 * papers} ${560 - 300 * papers + (i % 2) * 40}) rotate(${(i - 3) * 25 * papers})`}>
@@ -225,7 +226,7 @@ const S7: React.FC<{f: number}> = ({f}) => {
 const S8: React.FC<{f: number}> = ({f}) => (
   <SketchPage opacity={vis(f, 7)}>
     <Person x={300} y={620} f={f} a={V(118.6)} hat />
-    <Say x={420} y={330} text="Write it down!" f={f} a={V(119.2)} />
+    <Say x={420} y={330} text="Write it down!" f={f} a={V(119.2)} tx={300} ty={560} />
     <g transform="translate(960 560) rotate(-4)">
       <Ink d="M -220 -260 h 440 v 520 h -440 Z M -190 -260 v 520" f={f} a={V(121.2)} b={V(122.4)} w={6} />
       <Note x={20} y={-120} text="PRINCIPIA" f={f} a={V(123.6)} size={72} font={TITLE} anchor="middle" />
@@ -239,7 +240,7 @@ const S8: React.FC<{f: number}> = ({f}) => (
     <Note x={240} y={1030} text="printing paid by Halley" f={f} a={V(128.8)} size={40} anchor="middle" />
     <Person x={1620} y={650} f={f} a={V(130.9)} s={0.9} />
     <Note x={1620} y={920} text="Robert Hooke" f={f} a={V(131.4)} size={44} anchor="middle" />
-    <Say x={1560} y={360} text="I said that first!" f={f} a={V(132.2)} />
+    <Say x={1500} y={380} text="I said that first!" f={f} a={V(132.2)} tx={1620} ty={600} />
   </SketchPage>
 );
 

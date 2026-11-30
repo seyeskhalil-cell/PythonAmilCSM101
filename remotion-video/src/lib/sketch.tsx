@@ -120,12 +120,37 @@ export const Person: React.FC<{x: number; y: number; f: number; a: number; s?: n
   </g>
 );
 
-/** Speech bubble drawn in ink, text written in. */
-export const Say: React.FC<{x: number; y: number; text: string; f: number; a: number; w?: number; size?: number}> = ({x, y, text, f, a, w, size = 44}) => {
+
+/** Speech-bubble tail aimed at the speaker (tx, ty in the same coordinates as x, y).
+ * Returns [base1, tip, base2] in bubble-local coordinates. */
+export const tailPts = (x: number, y: number, width: number, h: number, tx: number, ty: number) => {
+  const below = ty > y;
+  const ey = below ? h / 2 - 2 : -h / 2 + 2;
+  const bx = Math.max(-width / 2 + 50, Math.min(width / 2 - 50, tx - x));
+  const dx = tx - x - bx;
+  const dy = ty - y - ey;
+  const d = Math.hypot(dx, dy) || 1;
+  const len = Math.max(30, Math.min(d - 30, 130));
+  return [
+    [bx - 22, ey],
+    [bx + (dx / d) * len, ey + (dy / d) * len],
+    [bx + 22, ey],
+  ];
+};
+
+/** Speech bubble drawn in ink, text written in; tail points at the speaker (tx, ty). */
+export const Say: React.FC<{x: number; y: number; text: string; f: number; a: number; tx?: number; ty?: number; w?: number; size?: number}> = ({x, y, text, f, a, tx, ty, w, size = 44}) => {
   const width = w ?? 60 + text.length * size * 0.5;
+  const [b1, tip, b2] = tailPts(x, y, width, 110, tx ?? x - width / 2, ty ?? y + 200);
   return (
     <g transform={`translate(${x} ${y})`}>
-      <Ink d={`M ${-width / 2} -50 h ${width} q 30 0 30 30 v 40 q 0 30 -30 30 h ${-width + 60} l -40 40 l 10 -40 h -30 q -30 0 -30 -30 v -40 q 0 -30 30 -30 Z`} f={f} a={a} b={a + 6} w={4} fill="rgba(243,240,232,0.92)" />
+      <Ink d={`M ${-width / 2 + 30} -55 h ${width - 60} q 30 0 30 30 v 50 q 0 30 -30 30 h ${-(width - 60)} q -30 0 -30 -30 v -50 q 0 -30 30 -30 Z`} f={f} a={a} b={a + 6} w={4} fill="rgb(243,240,232)" />
+      {f >= a + 6 && (
+        <>
+          <path d={`M ${b1.join(' ')} L ${tip.join(' ')} L ${b2.join(' ')}`} stroke={INK} strokeWidth={4} fill="rgb(243,240,232)" strokeLinejoin="round" />
+          <path d={`M ${b1[0] + 3} ${b1[1]} L ${b2[0] - 3} ${b2[1]}`} stroke="rgb(243,240,232)" strokeWidth={7} />
+        </>
+      )}
       <Note x={0} y={size * 0.3} text={text} f={f} a={a + 5} size={size} anchor="middle" per={0.35} />
     </g>
   );

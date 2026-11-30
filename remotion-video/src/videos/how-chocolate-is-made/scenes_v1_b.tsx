@@ -63,8 +63,8 @@ export const S7Crack: React.FC = () => {
         <g transform={`translate(${lerp(ride, 260, 960) + (cracked ? -150 : 0)} ${cracked ? 640 : 650}) scale(${cracked ? 0.42 : 0.55})`}>
           <Nub f={f} color={cracked ? K.nib : K.roasted} mood={cracked && f < 200 ? 'worried' : 'happy'} shellCrack={p(f, 80, 96)} />
         </g>
-        <Bubble x={560} y={420} text="My shell!!" f={f} at={150} until={270} />
-        <Bubble x={640} y={420} text="Lighter already." f={f} at={330} />
+        <Bubble x={560} y={420} text="My shell!!" f={f} at={150} until={270} tx={810} ty={600} />
+        <Bubble x={600} y={420} text="Lighter already." f={f} at={330} tx={810} ty={600} />
       </ClaySvg>
       <Caption cues={[[4, 'CRACKED'], [270, 'NIBS']]} />
       <Fact cues={[[10, 'The roasted beans are cracked open…'], [110, '…and jets of air blow the light shells away.'], [270, "What's left are nibs: the heart of the cocoa bean."]]} />
@@ -132,8 +132,8 @@ export const S8Grind: React.FC = () => {
             </text>
           </g>
         )}
-        <Bubble x={1380} y={140} text="Wheeee!" f={f} at={90} until={150} />
-        <Bubble x={500} y={600} text="No alcohol?! Aw." f={f} at={520} tail="r" />
+        <Bubble x={1500} y={130} text="Wheeee!" f={f} at={90} until={150} tx={lerp(nubIn, 1300, 960)} ty={lerp(nubIn, 120, 300)} />
+        <Bubble x={500} y={640} text="No alcohol?! Aw." f={f} at={520} tx={800} ty={860} />
       </ClaySvg>
       <Caption cues={[[4, 'GROUND'], [370, 'COCOA LIQUOR']]} />
       <Fact cues={[[20, 'The nibs are ground between heavy rollers…'], [140, '…and they turn into a liquid!'], [215, 'Nibs are roughly half fat (cocoa butter).'], [370, 'The result: a thick paste called cocoa liquor.'], [500, '(There is no alcohol in it.)']]} />
@@ -195,7 +195,7 @@ export const S9Refine: React.FC = () => {
             </text>
           </g>
         )}
-        <Bubble x={1100} y={170} text="Sweet." f={f} at={40} until={140} />
+        <Bubble x={760} y={520} text="Sweet." f={f} at={40} until={140} tx={520} ty={705} />
       </ClaySvg>
       <Caption cues={[[4, 'SUGAR IN'], [200, 'REFINED']]} />
       <Fact cues={[[10, 'Sugar goes in, plus milk powder for milk chocolate.'], [200, 'Steel rollers crush everything into particles of about 15–35 microns…'], [380, '…too small for your tongue to feel.']]} />
@@ -243,7 +243,7 @@ export const S10Conch: React.FC = () => {
             {f < 280 ? 'HOURS…' : long ? 'UP TO 72 H' : 'A FEW HOURS'}
           </text>
         </g>
-        <Bubble x={560} y={250} text="Three DAYS?!" f={f} at={420} tail="r" />
+        <Bubble x={560} y={250} text="Three DAYS?!" f={f} at={420} tx={960 + Math.sin(f * 0.05) * 160} ty={540} />
       </ClaySvg>
       <Caption cues={[[4, 'CONCHED']]} />
       <Fact cues={[[20, 'Conching: hours of mixing and kneading.'], [140, 'It smooths the texture and lets harsh, sour flavours escape.'], [290, 'Cheaper chocolate: a few hours. Fancy chocolate: up to about 3 days.']]} />

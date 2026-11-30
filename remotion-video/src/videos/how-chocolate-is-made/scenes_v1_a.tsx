@@ -49,7 +49,7 @@ export const S1Hook: React.FC = () => {
             <Nub f={f} color={K.rawBean} squash={sq} mood="happy" />
           </g>
         )}
-        <Bubble x={1290} y={420} text="Hi. I'm Nub." f={f} at={205} />
+        <Bubble x={1290} y={420} text="Hi. I'm Nub." f={f} at={205} tx={1040} ty={560} />
       </ClaySvg>
       <Caption cues={[[6, 'THIS...'], [150, ''], [176, '...WAS THIS?']]} />
       <Fact cues={[[210, 'Every chocolate bar starts as a bitter seed that grows on a tree.']]} />
@@ -137,7 +137,7 @@ export const S2Pod: React.FC = () => {
             <text x={-280} y={190} fontFamily="HIB" fontSize={44} fill={K.label}>Rest of world</text>
           </g>
         )}
-        <Bubble x={1300} y={330} text="Morning!" f={f} at={262} until={380} />
+        <Bubble x={1300} y={330} text="Morning!" f={f} at={262} until={380} tx={985} ty={540} />
       </ClaySvg>
       <Caption cues={[[4, 'THE CACAO TREE'], [236, '20–60 BEANS'], [388, 'NEARLY HALF']]} />
       <Fact
@@ -193,7 +193,7 @@ export const S3Ferment: React.FC = () => {
           return <circle key={`b${i}`} cx={720 + i * 70 + Math.sin(f * 0.1 + i) * 12} cy={700 - q * 220} r={8 + (i % 3) * 5} fill={K.paper} opacity={heat * 0.5 * (1 - q)} />;
         })}
         {f >= 110 && <Plaque x={1620} y={300} w={300} h={130} text={`DAY ${day}`} size={70} color={K.amber} fg={K.ink} />}
-        <Bubble x={1330} y={480} text="Is it warm in here?" f={f} at={200} until={330} />
+        <Bubble x={1330} y={460} text="Is it warm in here?" f={f} at={200} until={330} tx={1040} ty={590} />
       </ClaySvg>
       <Caption cues={[[4, 'FERMENTED']]} />
       <Fact
@@ -260,7 +260,7 @@ export const S4Dry: React.FC = () => {
             {f >= 200 ? '≈7%' : 'WATER'}
           </text>
         </g>
-        <Bubble x={640} y={520} text="Finally, a holiday." f={f} at={40} until={180} tail="r" />
+        <Bubble x={640} y={520} text="Finally, a holiday." f={f} at={40} until={180} tx={890} ty={650} />
       </ClaySvg>
       <Caption cues={[[4, 'DRIED']]} />
       <Fact cues={[[30, 'Then they dry in the sun for about 1–2 weeks…'], [200, '…until only about 7% of their moisture is left. Now they can travel.']]} />
@@ -314,7 +314,7 @@ export const S5Ship: React.FC = () => {
             </text>
           </g>
         )}
-        <Bubble x={1400} y={420} text="Window seat, please." f={f} at={4} until={60} />
+        <Bubble x={1400} y={300} text="Window seat, please." f={f} at={4} until={60} tx={1020} ty={400} />
       </ClaySvg>
       <Caption cues={[[4, 'SHIPPED']]} />
       <Fact cues={[[8, 'Bagged up and shipped to chocolate factories around the world.']]} />
@@ -359,7 +359,7 @@ export const S6Roast: React.FC = () => {
             105–150 °C
           </text>
         </g>
-        <Bubble x={1300} y={150} text="Medium-rare, please!" f={f} at={280} until={420} />
+        <Bubble x={1360} y={150} text="Medium-rare, please!" f={f} at={280} until={420} tx={960 + Math.cos(th) * 70} ty={470 + Math.sin(th) * 70} />
       </ClaySvg>
       <Caption cues={[[4, 'ROASTED']]} />
       <Fact cues={[[40, 'At the factory, the beans are roasted, typically somewhere around 105–150 °C.'], [220, 'It darkens them and builds that roasty, chocolatey smell.']]} />

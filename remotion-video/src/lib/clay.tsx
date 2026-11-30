@@ -155,14 +155,36 @@ export const Fact: React.FC<{cues: Cue[]}> = ({cues}) => {
   );
 };
 
-/** Comic speech bubble (svg, inside ClaySvg). */
-export const Bubble: React.FC<{x: number; y: number; text: string; f: number; at: number; until?: number; w?: number; tail?: 'l' | 'r'}> = ({x, y, text, f, at, until = 1e9, w, tail = 'l'}) => {
+
+/** Speech-bubble tail aimed at the speaker (tx, ty in the same coordinates as x, y).
+ * Returns [base1, tip, base2] in bubble-local coordinates. */
+export const tailPts = (x: number, y: number, width: number, h: number, tx: number, ty: number) => {
+  const below = ty > y;
+  const ey = below ? h / 2 - 2 : -h / 2 + 2;
+  const bx = Math.max(-width / 2 + 50, Math.min(width / 2 - 50, tx - x));
+  const dx = tx - x - bx;
+  const dy = ty - y - ey;
+  const d = Math.hypot(dx, dy) || 1;
+  const len = Math.max(30, Math.min(d - 30, 130));
+  return [
+    [bx - 22, ey],
+    [bx + (dx / d) * len, ey + (dy / d) * len],
+    [bx + 22, ey],
+  ];
+};
+
+/** Comic speech bubble (svg, inside ClaySvg). Pass tx/ty = the speaker's head so the tail points at them. */
+export const Bubble: React.FC<{x: number; y: number; text: string; f: number; at: number; until?: number; w?: number; tail?: 'l' | 'r'; tx?: number; ty?: number}> = ({x, y, text, f, at, until = 1e9, w, tail = 'l', tx, ty}) => {
   const s = useSpring(f, at, 11);
   if (f < at || f >= until) return null;
   const width = w ?? 40 + text.length * 27;
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <path d={tail === 'l' ? `M ${-width / 2 + 40} 40 L ${-width / 2 + 10} 90 L ${-width / 2 + 90} 40 Z` : `M ${width / 2 - 40} 40 L ${width / 2 - 10} 90 L ${width / 2 - 90} 40 Z`} fill={K.paper} />
+      {tx !== undefined && ty !== undefined ? (
+        <path d={`M ${tailPts(x, y, width, 100, tx, ty).map((q) => q.join(' ')).join(' L ')} Z`} fill={K.paper} />
+      ) : (
+        <path d={tail === 'l' ? `M ${-width / 2 + 40} 40 L ${-width / 2 + 10} 90 L ${-width / 2 + 90} 40 Z` : `M ${width / 2 - 40} 40 L ${width / 2 - 10} 90 L ${width / 2 - 90} 40 Z`} fill={K.paper} />
+      )}
       <rect x={-width / 2} y={-50} width={width} height={100} rx={44} fill={K.paper} />
       <text x={0} y={16} textAnchor="middle" fontFamily={FONT} fontSize={46} fill={K.ink}>
         {text}
