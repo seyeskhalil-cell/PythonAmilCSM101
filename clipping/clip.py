@@ -5,6 +5,8 @@ Usage:
   python clip.py download <url>                       # saves to sources/
   python clip.py cut <video> <start> <end> [-n name] [--vertical] [--captions]
   python clip.py batch clips.csv [--vertical] [--captions]
+  python clip.py join part1.mp4 part2.mp4 ... [-n name]   # stitch screen recordings
+  python clip.py narrate <video> <voice.m4a> [-n name] [--vertical] [--captions]
 
 Times can be seconds (95), MM:SS (1:35) or HH:MM:SS (0:01:35).
 Requires ffmpeg. `download` needs yt-dlp; `--captions` needs faster-whisper.
@@ -114,6 +116,44 @@ def cut(video: str, start: str, end: str, name: str | None = None,
     return out
 
 
+def join(parts, name=None) -> Path:
+    CLIPS.mkdir(exist_ok=True)
+    out = CLIPS / f"{safe_name(name or 'joined')}.mp4"
+    n = len(parts)
+    # Normalise every part to 1280x720 so phone recordings of mixed sizes join cleanly.
+    graph = "".join(
+        f"[{i}:v]scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30[v{i}];"
+        f"[{i}:a]aresample=48000[a{i}];" for i in range(n))
+    graph += "".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][a]"
+    cmd = ["ffmpeg", "-y"]
+    for p in parts:
+        cmd += ["-i", str(p)]
+    run(cmd + ["-filter_complex", graph, "-map", "[v]", "-map", "[a]",
+               "-c:v", "libx264", "-crf", "20", "-c:a", "aac", str(out)])
+    print(f"\n✅ Saved {out}")
+    return out
+
+
+def narrate(video, voice, name=None, vertical=False, captions=False) -> Path:
+    """Lay a voiceover on a clip: movie audio drops to ~15% whenever you talk."""
+    src, vo = Path(video), Path(voice)
+    CLIPS.mkdir(exist_ok=True)
+    base = safe_name(name or f"{src.stem}_narrated")
+    mixed = CLIPS / f"{base}_mix.mp4"
+    graph = ("[1:a]aresample=48000,loudnorm=I=-14:TP=-1.5,asplit[vo][key];"
+             "[0:a]aresample=48000,volume=0.6[bg];"
+             "[bg][key]sidechaincompress=threshold=0.02:ratio=12:attack=20:release=400[duck];"
+             "[duck][vo]amix=inputs=2:duration=first:normalize=0[a]")
+    run(["ffmpeg", "-y", "-i", str(src), "-i", str(vo), "-filter_complex", graph,
+         "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+         str(mixed)])
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                "-of", "csv=p=0", str(mixed)], capture_output=True, text=True).stdout)
+    out = cut(str(mixed), "0", str(dur), base, vertical, captions)
+    mixed.unlink(missing_ok=True)
+    return out
+
+
 def batch(csv_path: str, vertical: bool, captions: bool) -> None:
     with open(csv_path, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
@@ -132,7 +172,10 @@ def main():
     c.add_argument("video"); c.add_argument("start"); c.add_argument("end")
     c.add_argument("-n", "--name")
     b = sub.add_parser("batch"); b.add_argument("csv")
-    for sp in (c, b):
+    j = sub.add_parser("join"); j.add_argument("parts", nargs="+"); j.add_argument("-n", "--name")
+    nr = sub.add_parser("narrate"); nr.add_argument("video"); nr.add_argument("voice")
+    nr.add_argument("-n", "--name")
+    for sp in (c, b, nr):
         sp.add_argument("--vertical", action="store_true", help="1080x1920 for TikTok/Shorts/Reels")
         sp.add_argument("--captions", action="store_true", help="auto-captions via faster-whisper")
     a = p.parse_args()
@@ -140,6 +183,10 @@ def main():
         download(a.url)
     elif a.cmd == "cut":
         cut(a.video, a.start, a.end, a.name, a.vertical, a.captions)
+    elif a.cmd == "join":
+        join(a.parts, a.name)
+    elif a.cmd == "narrate":
+        narrate(a.video, a.voice, a.name, a.vertical, a.captions)
     else:
         batch(a.csv, a.vertical, a.captions)
 
