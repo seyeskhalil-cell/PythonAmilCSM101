@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reads each shot's "say" line in film.json with the free Kokoro voice -> out/vo/<shot id>.wav
 
-    <venv with kokoro-onnx + soundfile>/bin/python narrate.py [--voice bm_george] [--speed 1.0]
+    <venv with kokoro-onnx + soundfile>/bin/python narrate.py [film|raid] [--voice bm_george] [--speed 1.0]
 
 Runs offline on the CPU. Models: .claude/kit/models (see README.md). A line that doesn't fit its shot is an error.
 """
@@ -16,11 +16,13 @@ from kokoro_onnx import Kokoro
 
 HERE = Path(__file__).resolve().parent
 MODELS = HERE.parents[1] / '.claude' / 'kit' / 'models'
-film = json.loads((HERE / 'film.json').read_text())
+NAME = sys.argv.pop(1) if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else 'film'
+OUT = HERE / 'out' / ('' if NAME == 'film' else NAME)
+film = json.loads((HERE / f'{NAME}.json').read_text())
 ap = argparse.ArgumentParser()
 ap.add_argument('--voice', default=film.get('voice', 'bm_george'))
 ap.add_argument('--speed', type=float, default=film.get('voiceSpeed', 1.0))
-ap.add_argument('--out', default=str(HERE / 'out' / 'vo'))
+ap.add_argument('--out', default=str(OUT / 'vo'))
 a = ap.parse_args()
 out = Path(a.out)
 out.mkdir(parents=True, exist_ok=True)

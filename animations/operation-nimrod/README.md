@@ -5,6 +5,7 @@
     cd .claude/kit && npm ci --ignore-scripts          # three.js, once
     node render.mjs --snap 3,20                        # quick stills
     python narrate.py                                  # voice -> out/vo (optional)
+    node render.mjs --film raid                        # the action film: raid.json + raid.js (narrate.py raid)
     node render.mjs                                    # -> out/film.mp4
 
 Narration is Kokoro: free, offline, no key. Once: `pip install kokoro-onnx soundfile`, then put

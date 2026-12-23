@@ -1,5 +1,6 @@
 // Renders film.html to video.   node render.mjs                 -> out/film.mp4 (with sound from sound.py)
 //                               node render.mjs --snap 3,12.5   -> out/snap_*.jpg
+//                               node render.mjs --film raid     -> out/raid/film.mp4 (raid.json + raid.js)
 // Needs ffmpeg, python3 + numpy, Playwright, and three.js (npm ci --ignore-scripts in .claude/kit).
 import http from 'node:http';
 import fs from 'node:fs';
@@ -8,7 +9,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-const HERE = path.dirname(fileURLToPath(import.meta.url)), KIT = path.resolve(HERE, '../../.claude/kit'), OUT = path.join(HERE, 'out');
+const HERE = path.dirname(fileURLToPath(import.meta.url)), KIT = path.resolve(HERE, '../../.claude/kit'), fi = process.argv.indexOf('--film'), FILM = fi > 0 ? process.argv[fi + 1] : 'film', OUT = path.join(HERE, 'out', FILM === 'film' ? '' : FILM);
 const require = createRequire(import.meta.url);
 let chromium;
 try { ({ chromium } = require('playwright')); }                       // the machine's own Playwright first, then the kit's
@@ -23,8 +24,8 @@ const server = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 }).listen(0, '127.0.0.1');
 await new Promise((ok) => server.once('listening', ok));
-const URL_ = `http://127.0.0.1:${server.address().port}/film.html`;
-const fps = JSON.parse(fs.readFileSync(path.join(HERE, 'film.json'))).fps;
+const URL_ = `http://127.0.0.1:${server.address().port}/film.html?film=${FILM}`;
+const fps = JSON.parse(fs.readFileSync(path.join(HERE, FILM + '.json'))).fps;
 
 async function open() {
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), page = await browser.newPage();
@@ -51,9 +52,9 @@ if (si > 0) {
     ff.stdin.end(); await done; await browser.close();
   }));
   fs.writeFileSync(path.join(OUT, 'parts.txt'), parts.map((p) => `file '${p}'\n`).join(''));
-  execFileSync('python3', [path.join(HERE, 'sound.py')], { stdio: 'inherit' });
+  execFileSync('python3', [path.join(HERE, 'sound.py'), FILM], { stdio: 'inherit' });
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', path.join(OUT, 'parts.txt'), '-i', path.join(OUT, 'sound.wav'), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', path.join(OUT, 'film.mp4')], { stdio: 'inherit' });
   for (const p of parts) fs.unlinkSync(p);
-  console.log('done: out/film.mp4');
+  console.log('done: ' + path.join(OUT, 'film.mp4'));
 }
 server.close();

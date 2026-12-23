@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Synthesises the film's soundtrack from film.json (no samples, no downloads) -> out/sound.wav"""
 import json
+import sys
 import wave
 from pathlib import Path
 
@@ -8,7 +9,9 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 SR = 44100
-film = json.loads((HERE / 'film.json').read_text())
+NAME = sys.argv[1] if len(sys.argv) > 1 else 'film'
+OUT = HERE / 'out' / ('' if NAME == 'film' else NAME)
+film = json.loads((HERE / f'{NAME}.json').read_text())
 starts, total = {}, 0.0
 for s in film['shots']:
     starts[s['id']] = (total, s)
@@ -77,52 +80,114 @@ def steps(a, b, rate, gain=.12):
         add(x + rng.random() * .02, noise(.09, 90, 900) * np.exp(-u * 45), gain * rng.uniform(.6, 1))
 
 
-# music: a slow minor drone that tightens into a pulse from the roof onwards
-at = lambda k: starts[k][0]
-dur = lambda k: starts[k][1]['dur']
-chords = [(55, 110, 130.8), (49, 98, 146.8), (43.65, 87.3, 130.8), (41.2, 82.4, 123.5)]
-t0, i = 0.0, 0
-while t0 < total:
-    for f in chords[i % 4]:
-        add(t0, tone(f, 7.5) * (1 + .15 * np.sin(2 * np.pi * .23 * tt(7.5))), .05, 1.6)
-    t0 += 6
-    i += 1
-raid, end = at('roof'), at('lawn')
-for k, x in enumerate(np.arange(raid, end, .25)):
-    u = tt(.2)
-    add(x, tone(55 if k % 8 < 6 else 65.4, .2, (1, .7, .5, .3)) * np.exp(-u * 16), .16 if k % 4 == 0 else .09)
-for x in np.arange(raid, end, 1.0):
-    u = tt(.4)
-    add(x, np.sin(2 * np.pi * (48 * u + 4 * (1 - np.exp(-u * 25)))) * np.exp(-u * 9), .3)
+def action_score():
+    """a driving 132 bpm score plus the effects each shot lists under "sfx": [name, seconds into the shot]"""
+    beat = 60 / 132
+    pre = {'thud': (noise(.4, 40, 500) * np.exp(-tt(.4) * 14) + np.sin(2 * np.pi * 62 * tt(.4)) * np.exp(-tt(.4) * 13), .55),
+           'clank': (sum(np.sin(2 * np.pi * f * tt(.3)) for f in (1240, 1873, 2790)) * np.exp(-tt(.3) * 26), .07),
+           'blip': (tone(880, .18) * np.exp(-tt(.18) * 18), .16),
+           'zip': (noise(1.1, 700, 5200) * np.sin(np.pi * tt(1.1) / 1.1) ** .6, .14),
+           'creak': (np.sin(2 * np.pi * (170 * tt(.6) + 6 * np.sin(2 * np.pi * 9 * tt(.6)))) * np.sin(np.pi * tt(.6) / .6), .08),
+           'snap': (noise(.3, 500, 6000) * np.exp(-tt(.3) * 30), .6),
+           'slowshot': ((noise(.8, 30, 700) + np.sin(2 * np.pi * 45 * tt(.8))) * np.exp(-tt(.8) * 7), .5),
+           'bang': (noise(1.6, 60, 7000) * np.exp(-tt(1.6) * 7), 1.3),
+           'ring': (np.sin(2 * np.pi * 3700 * tt(3)) * np.exp(-tt(3) * 1.3), .06),
+           'hit': (np.sin(2 * np.pi * (44 * tt(2) + 5 * (1 - np.exp(-tt(2) * 12)))) * np.exp(-tt(2) * 2.4) + .3 * noise(2, 60, 2500) * np.exp(-tt(2) * 6), .7),
+           'heart': (np.sin(2 * np.pi * 52 * tt(.3)) * np.exp(-tt(.3) * 14), .55),
+           'riser': (noise(1.9, 300, 4000) * (tt(1.9) / 1.9) ** 2, .28),
+           'down': (np.sin(2 * np.pi * np.cumsum(260 * np.exp(-tt(1.4) * 2.6) + 30) / SR) * np.exp(-tt(1.4) * 1.6), .4)}
+    quiet = [(starts['snag'][0], starts['skylight'][0] + starts['skylight'][1]['blast'])] if 'snag' in starts else []
+    fr = starts.get('frame')
+    if fr:
+        quiet.append((fr[0] + fr[1]['blast'] - 1.6, fr[0] + fr[1]['blast'] + 3))       # the music drops out for the slow motion
+    kick = np.sin(2 * np.pi * (47 * tt(.32) + 5 * (1 - np.exp(-tt(.32) * 30)))) * np.exp(-tt(.32) * 11)
+    hat = noise(.06, 5000, 12000) * np.exp(-tt(.06) * 70)
+    snare = noise(.2, 300, 6000) * np.exp(-tt(.2) * 20)
+    last = starts[film['shots'][-1]['id']][0]
+    for n, x in enumerate(np.arange(0, total - 1, beat / 2)):
+        if any(p <= x < q for p, q in quiet) or x > last + 5.4:
+            continue
+        note = [55, 55, 65.4, 55, 73.4, 65.4, 55, 49][n // 16 % 8]
+        add(x, tone(note, beat * .45, (1, .8, .6, .45, .3)) * np.exp(-tt(beat * .45) * 9), .13)
+        if x > starts['kit'][0]:
+            if n % 4 == 0:
+                add(x, kick, .5)
+            if n % 8 == 4:
+                add(x, snare, .2)
+            add(x, hat, .05 if n % 2 else .025)
+    for n, x in enumerate(np.arange(0, total, 7.27)):
+        for f in chords[n % 4]:
+            add(x, tone(f, 8.5), .04, 1.5)
+    for t0, s in starts.values():
+        for name, dt in s.get('sfx', []):
+            x, left = t0 + dt, s['dur'] - dt
+            if name == 'boom':
+                boom(x, 1.25)
+            elif name == 'glass':
+                add(x, noise(.5, 2500, 11000) * np.exp(-tt(.5) * 9), .4)
+                for _ in range(22):
+                    u = tt(.16)
+                    add(x + rng.random() * 1.1, np.sin(2 * np.pi * rng.uniform(2600, 7500) * u) * np.exp(-u * 38), .06)
+            elif name == 'wind':
+                add(x, noise(left, 200, 1400), .06, .5)
+            elif name == 'fire':
+                add(x, noise(left, 80, 1500) * (.7 + .3 * noise(left, 1, 9)), .14, .3)
+            elif name == 'steps':
+                steps(x, x + min(left, 1.9), 9, .2)
+            else:
+                add(x, *pre[name])
 
-# ambience and effects per shot
-add(at('street'), noise(dur('street') + dur('storm'), 60, 700), .05, .8)
-steps(at('storm') + .2, at('storm') + 6, 9, .16)
-for x in np.arange(at('hostages'), at('siege'), 1.0):
-    tick(x)
-add(at('siege'), noise(dur('siege'), 80, 600), .06, .6)
-sir = tt(dur('siege'))
-add(at('siege'), np.sign(np.sin(2 * np.pi * np.cumsum(np.where((sir * 1.6) % 1 < .5, 466, 622)) / SR)) * np.exp(-sir * .45), .018, .3)
-add(at('door'), noise(dur('door'), 60, 400), .06, .8)
-for x in np.arange(at('door'), at('door') + 5, .95):               # heartbeat
-    for o, g in ((0, .4), (.2, .25)):
-        u = tt(.25)
-        add(x + o, np.sin(2 * np.pi * 50 * u) * np.exp(-u * 16), g)
-pops(at('door') + 3.1, 1, .45)
-steps(at('roof') + .3, at('roof') + 2.7, 10, .13)
-add(at('roof'), noise(dur('roof') + dur('abseil'), 200, 1500), .04, .8)
-for k in ('abseil', 'balcony'):
-    boom(at(k) + starts[k][1]['blast'])
-steps(at('inside'), at('inside') + dur('inside'), 7, .14)
-add(at('inside'), noise(dur('inside'), 60, 500), .1, .5)
-for x, n in ((2.1, 2), (3.7, 3), (5.1, 1)):
-    pops(at('inside') + x, n, .5)
-add(at('lawn'), noise(dur('lawn'), 150, 1800) * (.7 + .3 * np.sin(2 * np.pi * .4 * tt(dur('lawn')))), .06, 1)
+
+chords = [(55, 110, 130.8), (49, 98, 146.8), (43.65, 87.3, 130.8), (41.2, 82.4, 123.5)]
+if any('sfx' in s for s in film['shots']):
+    action_score()
+else:
+    # music: a slow minor drone that tightens into a pulse from the roof onwards
+    at = lambda k: starts[k][0]
+    dur = lambda k: starts[k][1]['dur']
+    chords = [(55, 110, 130.8), (49, 98, 146.8), (43.65, 87.3, 130.8), (41.2, 82.4, 123.5)]
+    t0, i = 0.0, 0
+    while t0 < total:
+        for f in chords[i % 4]:
+            add(t0, tone(f, 7.5) * (1 + .15 * np.sin(2 * np.pi * .23 * tt(7.5))), .05, 1.6)
+        t0 += 6
+        i += 1
+    raid, end = at('roof'), at('lawn')
+    for k, x in enumerate(np.arange(raid, end, .25)):
+        u = tt(.2)
+        add(x, tone(55 if k % 8 < 6 else 65.4, .2, (1, .7, .5, .3)) * np.exp(-u * 16), .16 if k % 4 == 0 else .09)
+    for x in np.arange(raid, end, 1.0):
+        u = tt(.4)
+        add(x, np.sin(2 * np.pi * (48 * u + 4 * (1 - np.exp(-u * 25)))) * np.exp(-u * 9), .3)
+
+    # ambience and effects per shot
+    add(at('street'), noise(dur('street') + dur('storm'), 60, 700), .05, .8)
+    steps(at('storm') + .2, at('storm') + 6, 9, .16)
+    for x in np.arange(at('hostages'), at('siege'), 1.0):
+        tick(x)
+    add(at('siege'), noise(dur('siege'), 80, 600), .06, .6)
+    sir = tt(dur('siege'))
+    add(at('siege'), np.sign(np.sin(2 * np.pi * np.cumsum(np.where((sir * 1.6) % 1 < .5, 466, 622)) / SR)) * np.exp(-sir * .45), .018, .3)
+    add(at('door'), noise(dur('door'), 60, 400), .06, .8)
+    for x in np.arange(at('door'), at('door') + 5, .95):               # heartbeat
+        for o, g in ((0, .4), (.2, .25)):
+            u = tt(.25)
+            add(x + o, np.sin(2 * np.pi * 50 * u) * np.exp(-u * 16), g)
+    pops(at('door') + 3.1, 1, .45)
+    steps(at('roof') + .3, at('roof') + 2.7, 10, .13)
+    add(at('roof'), noise(dur('roof') + dur('abseil'), 200, 1500), .04, .8)
+    for k in ('abseil', 'balcony'):
+        boom(at(k) + starts[k][1]['blast'])
+    steps(at('inside'), at('inside') + dur('inside'), 7, .14)
+    add(at('inside'), noise(dur('inside'), 60, 500), .1, .5)
+    for x, n in ((2.1, 2), (3.7, 3), (5.1, 1)):
+        pops(at('inside') + x, n, .5)
+    add(at('lawn'), noise(dur('lawn'), 150, 1800) * (.7 + .3 * np.sin(2 * np.pi * .4 * tt(dur('lawn')))), .06, 1)
 
 # narration from narrate.py, if it has been made: the rest dips under each line
 vo, duck = np.zeros_like(mix), np.ones_like(mix)
 for k, (t0, s) in starts.items():
-    f = HERE / 'out' / 'vo' / f'{k}.wav'
+    f = OUT / 'vo' / f'{k}.wav'
     if not s.get('say') or not f.exists():
         continue
     with wave.open(str(f)) as w:
@@ -139,8 +204,8 @@ mix = mix * np.interp(np.arange(len(mix)), np.arange(len(duck)) * 100, duck) + v
 mix = np.tanh(mix[:int(total * SR)] * 1.25)
 mix[-int(.8 * SR):] *= np.linspace(1, 0, int(.8 * SR))
 mix *= .89 / np.abs(mix).max()
-(HERE / 'out').mkdir(exist_ok=True)
-with wave.open(str(HERE / 'out' / 'sound.wav'), 'wb') as w:
+OUT.mkdir(parents=True, exist_ok=True)
+with wave.open(str(OUT / 'sound.wav'), 'wb') as w:
     w.setnchannels(1)
     w.setsampwidth(2)
     w.setframerate(SR)

@@ -14,7 +14,7 @@
 // Open through render.mjs, or serve it and add ?play to preview in a browser.
 import * as THREE from 'three';
 
-const FILM = await (await fetch('film.json')).json();
+const FILM = await (await fetch((new URLSearchParams(location.search).get('film') || 'film') + '.json')).json();
 await Promise.all([document.fonts.load("700 50px Inter"), document.fonts.load("700 90px 'Pixelify Sans'")]);
 const RW = 640, RH = 360;
 let seed = 1980;
@@ -417,6 +417,9 @@ const SHOTS = {
   },
 };
 
+// a film can bring its own shots (raid.json -> raid.js)
+if (FILM.module) (await import('./' + FILM.module)).default({ THREE, scene, camera, hemi, sun, SETS, SHOTS, cast, G, C, box, cyl, ball, person, pose, rx, lam, basic, tex, noise, px, col, plain, rnd, clamp, smooth, lerp, mix, cam, mood, shake, flash, flashAt, lamp, blast, plume, nightWindows, house, REAR, tvCamera, DUSK, wave, CIV, WX, FLOORS, DARKM: basic({ color: 0x0c0806 }) });
+
 // ---------------------------------------------------------------- 2D overlay: captions, title, clock
 const out = document.getElementById('out'), g2 = out.getContext('2d');
 function label(str, x, y, font, fill, sw, align = 'center', ls = '1px') { g2.font = font; g2.textAlign = align; g2.letterSpacing = ls; g2.lineJoin = 'round'; g2.strokeStyle = '#000'; g2.lineWidth = sw; g2.strokeText(str, x, y); g2.fillStyle = fill; g2.fillText(str, x, y); }
@@ -430,7 +433,13 @@ function renderAt(T) {
   renderer.render(scene, camera);
   g2.imageSmoothingEnabled = false; g2.drawImage(gl, 0, 0, 1920, 1080);
   const black = Math.max(ui.black || 0, i === 0 ? 1 - smooth(0, .8, t) : 0); if (black) { g2.fillStyle = `rgba(0,0,0,${black})`; g2.fillRect(0, 0, 1920, 1080); }
-  if (s.title && t >= s.title[0] && t < s.title[1]) label(FILM.title, 960, 300, "700 150px 'Pixelify Sans'", '#fff', 18, 'center', '6px');
+  if (s.title && t >= s.title[0] && t < s.title[1]) label(FILM.title, 960, 300, `700 ${FILM.title.length > 17 ? 130 : 150}px 'Pixelify Sans'`, '#fff', 18, 'center', '6px');
+  if (ui.white > .01) { g2.fillStyle = `rgba(255,252,240,${Math.min(1, ui.white)})`; g2.fillRect(0, 0, 1920, 1080); }
+  for (const n of ui.notes || []) {                          // label with a leader line to a 3D point
+    const v = new THREE.Vector3(...n.p).project(camera), x = (v.x + 1) * 960, y = (1 - v.y) * 540, X = x + n.dx, Y = y + n.dy;
+    for (const [c, w] of [['#000', 11], ['#fff21a', 5]]) { g2.strokeStyle = c; g2.lineWidth = w; g2.beginPath(); g2.moveTo(x, y); g2.lineTo(X, Y); g2.stroke(); g2.fillStyle = c; g2.fillRect(x - w, y - w, w * 2, w * 2); }
+    label(n.text, X + (n.dx < 0 ? -14 : 14), Y + 18, `700 ${n.big ? 64 : 54}px Inter`, '#fff', 13, n.dx < 0 ? 'right' : 'left', '2px');
+  }
   if (ui.day) label('DAY ' + ui.day, 110, 150, '700 72px Inter', '#fff', 14, 'left', '4px');
   if (ui.live) { g2.fillStyle = '#000'; g2.fillRect(104, 84, 196, 78); g2.fillStyle = '#d01c1c'; g2.fillRect(110, 90, 184, 66); label('LIVE', 202, 142, "700 58px 'Pixelify Sans'", '#fff', 0.01, 'center', '4px'); }
   for (const [a, b, str] of s.caps || []) if (t >= a && t < b) label(str, 960, 1010, "700 60px Inter", '#fff21a', 13, 'center', '2px');
