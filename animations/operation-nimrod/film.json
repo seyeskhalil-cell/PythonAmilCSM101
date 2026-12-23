@@ -1,0 +1,16 @@
+{
+  "title": "OPERATION NIMROD",
+  "fps": 30,
+  "shots": [
+    {"id": "street",  "dur": 6.5, "caps": [[0.6, 6.2, "London, 30 April 1980"]], "title": [1.0, 5.8]},
+    {"id": "storm",   "dur": 6.5, "caps": [[0.4, 6.2, "six gunmen storm the Iranian Embassy"]]},
+    {"id": "hostages","dur": 6.5, "caps": [[0.4, 3.2, "26 people are taken hostage"], [3.4, 6.2, "among them, a police constable"]]},
+    {"id": "siege",   "dur": 7.5, "caps": [[0.4, 3.6, "outside, police negotiate"], [3.8, 7.2, "the siege drags on for six days"]]},
+    {"id": "door",    "dur": 6.0, "caps": [[0.5, 3.0, "5 May"], [3.1, 5.8, "the gunmen kill a hostage"]]},
+    {"id": "roof",    "dur": 6.5, "caps": [[0.4, 3.2, "19:23"], [3.4, 6.2, "the SAS are sent in"]]},
+    {"id": "abseil",  "dur": 6.5, "blast": 4.3, "caps": [[0.4, 3.9, "one team abseils down the back"]]},
+    {"id": "balcony", "dur": 6.5, "blast": 2.6, "caps": [[0.2, 2.5, "another blows in the front window"], [3.4, 6.2, "live on national television"]]},
+    {"id": "inside",  "dur": 6.5, "caps": [[0.5, 6.2, "they clear the building room by room"]]},
+    {"id": "lawn",    "dur": 7.0, "caps": [[0.4, 3.3, "it takes 17 minutes"], [3.5, 6.8, "19 hostages are rescued"]]}
+  ]
+}
