@@ -413,7 +413,7 @@ const SHOTS = {
     c.men.forEach((P, i) => { pose(P, 'stand'); P.head.rotation.y = .4 * Math.sin(t * .9 + i * 2); });
     c.fire.forEach((f, i) => { const k = (t * 1.6 + i / 6) % 1; f.position.y = 5.3 + k * 1.7; f.scale.setScalar(1.2 * (1 - k) + .1); f.rotation.set(t * 3, i, 0); });
     cam(mix([5.5, 2.3, 15.5], [0, 5.4, 21.5], smooth(0, s.dur, t)), mix([-.5, 1.8, 4], [0, 4, 0], smooth(0, s.dur, t)), 46);
-    return { black: smooth(6.4, 7, t) };
+    return { black: smooth(s.dur - .7, s.dur, t) };
   },
 };
 

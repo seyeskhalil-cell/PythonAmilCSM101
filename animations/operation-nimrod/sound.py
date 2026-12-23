@@ -119,6 +119,23 @@ for x, n in ((2.1, 2), (3.7, 3), (5.1, 1)):
     pops(at('inside') + x, n, .5)
 add(at('lawn'), noise(dur('lawn'), 150, 1800) * (.7 + .3 * np.sin(2 * np.pi * .4 * tt(dur('lawn')))), .06, 1)
 
+# narration from narrate.py, if it has been made: the rest dips under each line
+vo, duck = np.zeros_like(mix), np.ones_like(mix)
+for k, (t0, s) in starts.items():
+    f = HERE / 'out' / 'vo' / f'{k}.wav'
+    if not s.get('say') or not f.exists():
+        continue
+    with wave.open(str(f)) as w:
+        y, sr = np.frombuffer(w.readframes(w.getnframes()), '<i2') / 32768, w.getframerate()
+    y = np.interp(np.arange(int(len(y) * SR / sr)) * sr / SR, np.arange(len(y)), y)
+    y *= .13 / np.sqrt(np.mean(y ** 2))
+    i, r = int((t0 + s.get('sayAt', .3)) * SR), int(.25 * SR)
+    y = y[:len(vo) - i]
+    vo[i:i + len(y)] += y
+    j = max(0, i - r)
+    duck[j:i + len(y) + r] = .33
+duck = np.convolve(np.pad(duck[::100], 50, mode='edge'), np.ones(101) / 101, 'valid')
+mix = mix * np.interp(np.arange(len(mix)), np.arange(len(duck)) * 100, duck) + vo * 1.5
 mix = np.tanh(mix[:int(total * SR)] * 1.25)
 mix[-int(.8 * SR):] *= np.linspace(1, 0, int(.8 * SR))
 mix *= .89 / np.abs(mix).max()

@@ -1,16 +1,18 @@
 {
   "title": "OPERATION NIMROD",
   "fps": 30,
+  "voice": "bm_george",
+  "voiceSpeed": 1.0,
   "shots": [
-    {"id": "street",  "dur": 6.5, "caps": [[0.6, 6.2, "London, 30 April 1980"]], "title": [1.0, 5.8]},
-    {"id": "storm",   "dur": 6.5, "caps": [[0.4, 6.2, "six gunmen storm the Iranian Embassy"]]},
-    {"id": "hostages","dur": 6.5, "caps": [[0.4, 3.2, "26 people are taken hostage"], [3.4, 6.2, "among them, a police constable"]]},
-    {"id": "siege",   "dur": 7.5, "caps": [[0.4, 3.6, "outside, police negotiate"], [3.8, 7.2, "the siege drags on for six days"]]},
-    {"id": "door",    "dur": 6.0, "caps": [[0.5, 3.0, "5 May"], [3.1, 5.8, "the gunmen kill a hostage"]]},
-    {"id": "roof",    "dur": 6.5, "caps": [[0.4, 3.2, "19:23"], [3.4, 6.2, "the SAS are sent in"]]},
-    {"id": "abseil",  "dur": 6.5, "blast": 4.3, "caps": [[0.4, 3.9, "one team abseils down the back"]]},
-    {"id": "balcony", "dur": 6.5, "blast": 2.6, "caps": [[0.2, 2.5, "another blows in the front window"], [3.4, 6.2, "live on national television"]]},
-    {"id": "inside",  "dur": 6.5, "caps": [[0.5, 6.2, "they clear the building room by room"]]},
-    {"id": "lawn",    "dur": 7.0, "caps": [[0.4, 3.3, "it takes 17 minutes"], [3.5, 6.8, "19 hostages are rescued"]]}
+    {"id": "street",  "dur": 6.5, "sayAt": 0.5, "say": "London, the thirtieth of April, 1980. An ordinary Wednesday morning.", "caps": [[0.6, 6.2, "London, 30 April 1980"]], "title": [1.0, 5.8]},
+    {"id": "storm",   "dur": 6.5, "sayAt": 0.3, "say": "Then six armed men force their way into the Iranian Embassy, at Princes Gate.", "caps": [[0.4, 6.2, "six gunmen storm the Iranian Embassy"]]},
+    {"id": "hostages","dur": 6.5, "sayAt": 0.3, "say": "They take twenty-six hostages. One of them is a police constable, Trevor Lock.", "caps": [[0.4, 3.2, "26 people are taken hostage"], [3.4, 6.2, "among them, a police constable"]]},
+    {"id": "siege",   "dur": 7.5, "sayAt": 0.3, "say": "Police surround the building and start talking. Hours turn into days, and the world's press gathers outside.", "caps": [[0.4, 3.6, "outside, police negotiate"], [3.8, 7.2, "the siege drags on for six days"]]},
+    {"id": "door",    "dur": 6.0, "sayAt": 0.4, "say": "On the sixth day, the gunmen kill a hostage. The talking is over.", "caps": [[0.5, 3.0, "5 May"], [3.1, 5.8, "the gunmen kill a hostage"]]},
+    {"id": "roof",    "dur": 6.5, "sayAt": 0.4, "say": "At nineteen twenty-three, the assault begins. The S.A.S. are going in.", "caps": [[0.4, 3.2, "19:23"], [3.4, 6.2, "the SAS are sent in"]]},
+    {"id": "abseil",  "dur": 6.5, "sayAt": 0.3, "say": "From the roof, one team drops down the back of the building.", "blast": 4.3, "caps": [[0.4, 3.9, "one team abseils down the back"]]},
+    {"id": "balcony", "dur": 6.5, "sayAt": 3.5, "say": "Millions watch it live on television.", "blast": 2.6, "caps": [[0.2, 2.5, "another blows in the front window"], [3.4, 6.2, "live on national television"]]},
+    {"id": "inside",  "dur": 6.5, "sayAt": 0.4, "say": "Inside, they push through smoke and fire, clearing it room by room.", "caps": [[0.5, 6.2, "they clear the building room by room"]]},
+    {"id": "lawn",    "dur": 9.0, "sayAt": 0.4, "say": "Minutes later, it is over. Nineteen hostages are brought out alive. One was killed during the raid.", "caps": [[0.4, 2.4, "minutes later, it is over"], [2.6, 5.4, "19 hostages are rescued"], [5.6, 8.3, "one was killed in the raid"]]}
   ]
 }
