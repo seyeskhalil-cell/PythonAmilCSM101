@@ -12,6 +12,21 @@ SR = 44100
 NAME = sys.argv[1] if len(sys.argv) > 1 else 'film'
 OUT = HERE / 'out' / ('' if NAME == 'film' else NAME)
 film = json.loads((HERE / f'{NAME}.json').read_text())
+for s in film['shots']:                       # "keep"/"pace" shots: move their effects to where they land in the finished film
+    if 'keep' in s:
+        pace, done, moved = s.get('pace', 1), 0.0, []
+        for a, b in s['keep']:
+            for name, x, *arg in s.get('sfx', []):
+                end = x + arg[0] if name == 'walk' and arg else x
+                if a <= x < b:
+                    moved.append([name, (done + x - a) / pace, *([min(end, b) - x] if name == 'walk' and arg else arg)])
+                elif name == 'walk' and x < a < end:
+                    moved.append([name, done / pace, (min(end, b) - a) / pace])
+                elif x == 0 and not done and name != 'walk':
+                    moved.append([name, 0, *arg])
+            done += b - a
+        s['sfx'], s['dur'] = moved, done / pace
+        del s['keep']
 starts, total = {}, 0.0
 for s in film['shots']:
     a, b = s.get('in', 0), s.get('out', s['dur'])                  # trimmed shots
@@ -106,7 +121,7 @@ def action_score(calm=False):
     snare = noise(.2, 300, 6000) * np.exp(-tt(.2) * 20)
     last = starts[film['shots'][-1]['id']][0]
     if calm:                                                       # no drums: a slow low pulse under the raid only
-        up = [(t0, t0 + s['dur']) for t0, s in starts.values() if s.get('clock') is not None]
+        up = [(t0, t0 + s['dur']) for t0, s in starts.values() if s.get('raid')]
         for n, x in enumerate(np.arange(up[0][0], up[-1][1], 1.5)):
             add(x, np.sin(2 * np.pi * (43 * tt(.9) + 2 * (1 - np.exp(-tt(.9) * 14)))) * np.exp(-tt(.9) * 5), .26 if n % 2 == 0 else .15)
             if n % 4 == 0:

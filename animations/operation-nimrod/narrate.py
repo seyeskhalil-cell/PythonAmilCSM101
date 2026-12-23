@@ -46,6 +46,11 @@ for s in film['shots']:
         for i, line in enumerate(s['vo']):
             line[0] = round(max(line[0], end + (.45 if i else 0)), 2)
             end = line[0] + speak(line[1], f"{s['id']}_{i}")
+        if 'keep' in s:                               # cut-down shots have a fixed length
+            real = sum(b - a for a, b in s['keep']) / s.get('pace', 1)
+            late |= end > real - .2
+            print(f"{s['id']:9} ends {end:5.2f} of {real:5.2f} s{'   TOO LONG' if end > real - .2 else ''}")
+            continue
         s['dur'] = max(s['dur'], round(end + .9, 1))
         print(f"{s['id']:9} ends {end:5.2f} of {s['dur']:5.2f} s")
     elif s.get('say'):
@@ -61,5 +66,5 @@ if any(s.get('vo') for s in film['shots']):           # save the fitted times, a
             q += s['dur']
     head = json.dumps({k: v for k, v in film.items() if k != 'shots'})[:-1]
     (HERE / f'{NAME}.json').write_text(head + ',\n  "shots": [\n    ' + ',\n    '.join(json.dumps(s, ensure_ascii=False) for s in film['shots']) + '\n  ]\n}\n')
-    print(f"total {sum(s['dur'] for s in film['shots']):.1f} s")
+    print(f"total {sum(sum(b - a for a, b in s['keep']) / s.get('pace', 1) if 'keep' in s else s['dur'] for s in film['shots']):.1f} s")
 sys.exit('shorten those lines or lengthen their shots' if late else 0)

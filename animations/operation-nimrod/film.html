@@ -423,20 +423,22 @@ if (FILM.module) (await import('./' + FILM.module)).default({ THREE, scene, came
 // ---------------------------------------------------------------- 2D overlay: captions, title, clock
 const out = document.getElementById('out'), g2 = out.getContext('2d');
 function label(str, x, y, font, fill, sw, align = 'center', ls = '1px') { g2.font = font; g2.textAlign = align; g2.letterSpacing = ls; g2.lineJoin = 'round'; g2.strokeStyle = '#000'; g2.lineWidth = sw; g2.strokeText(str, x, y); g2.fillStyle = fill; g2.fillText(str, x, y); }
-const len = (s) => (s.out ?? s.dur) - (s.in ?? 0);           // "in" and "out" trim a shot
+const len = (s) => s.keep ? s.keep.reduce((a, [x, y]) => a + y - x, 0) / (s.pace ?? 1) : (s.out ?? s.dur) - (s.in ?? 0);
+const inner = (s, t) => { t *= s.pace ?? 1; for (const [x, y] of s.keep) { if (t < y - x) return x + t; t -= y - x; } return s.keep.at(-1)[1] - 1e-4; };   // "keep": parts of the shot to play, "pace": how fast
+          // "in" and "out" trim a shot
 const DUR = FILM.shots.reduce((a, s) => a + len(s), 0);
 function renderAt(T) {
   let i = 0, t = clamp(T, 0, DUR - 1e-4); while (t >= len(FILM.shots[i])) t -= len(FILM.shots[i++]);
   t += FILM.shots[i].in ?? 0;
   const s = FILM.shots[i], fn = SHOTS[s.use || s.id], cid = fn.cast || s.use || s.id, c = casts[cid], real = t;
-  t *= s.speed ?? 1;
+  t = s.keep ? inner(s, t) : t * (s.speed ?? 1);
   for (const k in SETS) SETS[k].visible = k === c.set; for (const k in casts) casts[k].g.visible = k === cid;
   flash.color.set(0xffb050); lamp.color.set(0xffd090);
   const ui = fn(c, t, s.speed ? { ...s, dur: s.dur * s.speed } : s) || {};
   t = real;
   renderer.render(scene, camera);
   g2.imageSmoothingEnabled = false; g2.drawImage(gl, 0, 0, 1920, 1080);
-  const black = Math.max(ui.black || 0, s.fadeIn ? 1 - smooth(0, s.fadeIn, t) : 0, s.fadeOut ? smooth(s.dur - s.fadeOut, s.dur - .1, t) : 0, i === 0 ? 1 - smooth(0, .8, t) : 0); if (black) { g2.fillStyle = `rgba(0,0,0,${black})`; g2.fillRect(0, 0, 1920, 1080); }
+  const black = Math.max(ui.black || 0, s.fadeIn ? 1 - smooth(0, s.fadeIn, t) : 0, s.fadeOut ? smooth(len(s) - s.fadeOut, len(s) - .1, t) : 0, i === 0 ? 1 - smooth(0, .8, t) : 0); if (black) { g2.fillStyle = `rgba(0,0,0,${black})`; g2.fillRect(0, 0, 1920, 1080); }
   if (s.title && t >= s.title[0] && t < s.title[1]) label(FILM.title, 960, 300, `700 ${FILM.title.length > 17 ? 130 : 150}px 'Pixelify Sans'`, '#fff', 18, 'center', '6px');
   if (s.heading) {                                           // chapter title
     const k = smooth(s.heading[0], s.heading[0] + .6, t) * (1 - smooth(s.heading[1] - .6, s.heading[1], t));
