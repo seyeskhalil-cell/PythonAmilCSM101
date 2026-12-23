@@ -423,9 +423,11 @@ if (FILM.module) (await import('./' + FILM.module)).default({ THREE, scene, came
 // ---------------------------------------------------------------- 2D overlay: captions, title, clock
 const out = document.getElementById('out'), g2 = out.getContext('2d');
 function label(str, x, y, font, fill, sw, align = 'center', ls = '1px') { g2.font = font; g2.textAlign = align; g2.letterSpacing = ls; g2.lineJoin = 'round'; g2.strokeStyle = '#000'; g2.lineWidth = sw; g2.strokeText(str, x, y); g2.fillStyle = fill; g2.fillText(str, x, y); }
-const DUR = FILM.shots.reduce((a, s) => a + s.dur, 0);
+const len = (s) => (s.out ?? s.dur) - (s.in ?? 0);           // "in" and "out" trim a shot
+const DUR = FILM.shots.reduce((a, s) => a + len(s), 0);
 function renderAt(T) {
-  let i = 0, t = clamp(T, 0, DUR - 1e-4); while (t >= FILM.shots[i].dur) t -= FILM.shots[i++].dur;
+  let i = 0, t = clamp(T, 0, DUR - 1e-4); while (t >= len(FILM.shots[i])) t -= len(FILM.shots[i++]);
+  t += FILM.shots[i].in ?? 0;
   const s = FILM.shots[i], c = casts[s.id];
   for (const k in SETS) SETS[k].visible = k === c.set; for (const k in casts) casts[k].g.visible = k === s.id;
   flash.color.set(0xffb050); lamp.color.set(0xffd090);
@@ -435,7 +437,7 @@ function renderAt(T) {
   const black = Math.max(ui.black || 0, i === 0 ? 1 - smooth(0, .8, t) : 0); if (black) { g2.fillStyle = `rgba(0,0,0,${black})`; g2.fillRect(0, 0, 1920, 1080); }
   if (s.title && t >= s.title[0] && t < s.title[1]) label(FILM.title, 960, 300, `700 ${FILM.title.length > 17 ? 130 : 150}px 'Pixelify Sans'`, '#fff', 18, 'center', '6px');
   if (ui.white > .01) { g2.fillStyle = `rgba(255,252,240,${Math.min(1, ui.white)})`; g2.fillRect(0, 0, 1920, 1080); }
-  for (const n of ui.notes || []) {                          // label with a leader line to a 3D point
+  for (const n of (!FILM.clean && ui.notes) || []) {                          // label with a leader line to a 3D point
     const v = new THREE.Vector3(...n.p).project(camera), x = (v.x + 1) * 960, y = (1 - v.y) * 540, X = x + n.dx, Y = y + n.dy;
     for (const [c, w] of [['#000', 11], ['#fff21a', 5]]) { g2.strokeStyle = c; g2.lineWidth = w; g2.beginPath(); g2.moveTo(x, y); g2.lineTo(X, Y); g2.stroke(); g2.fillStyle = c; g2.fillRect(x - w, y - w, w * 2, w * 2); }
     label(n.text, X + (n.dx < 0 ? -14 : 14), Y + 18, `700 ${n.big ? 64 : 54}px Inter`, '#fff', 13, n.dx < 0 ? 'right' : 'left', '2px');

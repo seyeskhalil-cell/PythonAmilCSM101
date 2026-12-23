@@ -1,0 +1,15 @@
+{"title": "", "module": "raid.js", "fps": 30, "clean": true,
+  "shots": [
+    {"id": "edge", "dur": 5.5, "sfx": [["clank", 0.5], ["clank", 0.9], ["wind", 0], ["zip", 4.2]], "in": 0.6, "out": 5.4},
+    {"id": "drop", "dur": 8.5, "sfx": [["wind", 0], ["zip", 0.3], ["thud", 1.5], ["zip", 1.7], ["thud", 2.9], ["zip", 3.1], ["thud", 4.3], ["hit", 4.5], ["zip", 4.7], ["thud", 5.9], ["zip", 6.1], ["thud", 7.3]], "in": 0.2, "out": 8.1},
+    {"id": "snag", "dur": 9, "sfx": [["creak", 0.6], ["creak", 1.9], ["creak", 3.1], ["glass", 6.2], ["thud", 6.2], ["heart", 7], ["heart", 7.8]], "in": 0.4, "out": 7.5},
+    {"id": "skylight", "dur": 6.5, "blast": 1.9, "sfx": [["boom", 1.9], ["down", 4.6]], "in": 1, "out": 4.2},
+    {"id": "hammer", "dur": 9, "sfx": [["wind", 0], ["thud", 2.4], ["thud", 3.6], ["glass", 3.6], ["thud", 4.8], ["glass", 4.8], ["clank", 6.4], ["bang", 7.2]], "in": 1.6, "out": 9},
+    {"id": "frame", "dur": 11, "blast": 5.6, "sfx": [["clank", 1.2], ["clank", 1.9], ["riser", 3.7], ["boom", 5.6]], "in": 3.7, "out": 11},
+    {"id": "burn", "dur": 8, "sfx": [["fire", 0], ["creak", 1], ["creak", 2.6], ["snap", 5.6], ["thud", 6.35]], "in": 3, "out": 8},
+    {"id": "breach", "dur": 5.5, "sfx": [["fire", 0], ["thud", 2.0], ["clank", 2.7], ["bang", 3.4], ["steps", 3.7]], "in": 1.4, "out": 5.5},
+    {"id": "sweep", "dur": 6, "sfx": [["ring", 0], ["steps", 0.2], ["heart", 2.5], ["heart", 3.4], ["heart", 4.3]], "in": 0, "out": 4.4},
+    {"id": "chain", "dur": 6.5, "sfx": [["fire", 0], ["steps", 0], ["steps", 2], ["steps", 4]], "in": 0.3, "out": 4.8},
+    {"id": "hero", "dur": 7.5, "sfx": [["fire", 0], ["hit", 0], ["thud", 1], ["thud", 2.2], ["thud", 3.4], ["thud", 4.6], ["hit", 5.6]], "in": 0, "out": 7.5}
+  ]
+}

@@ -14,8 +14,9 @@ OUT = HERE / 'out' / ('' if NAME == 'film' else NAME)
 film = json.loads((HERE / f'{NAME}.json').read_text())
 starts, total = {}, 0.0
 for s in film['shots']:
-    starts[s['id']] = (total, s)
-    total += s['dur']
+    a, b = s.get('in', 0), s.get('out', s['dur'])                  # trimmed shots
+    starts[s['id']] = (total - a, s)
+    total += b - a
 mix = np.zeros(int(total * SR) + SR)
 rng = np.random.default_rng(1980)
 
@@ -96,7 +97,7 @@ def action_score():
            'heart': (np.sin(2 * np.pi * 52 * tt(.3)) * np.exp(-tt(.3) * 14), .55),
            'riser': (noise(1.9, 300, 4000) * (tt(1.9) / 1.9) ** 2, .28),
            'down': (np.sin(2 * np.pi * np.cumsum(260 * np.exp(-tt(1.4) * 2.6) + 30) / SR) * np.exp(-tt(1.4) * 1.6), .4)}
-    quiet = [(starts['snag'][0], starts['skylight'][0] + starts['skylight'][1]['blast'])] if 'snag' in starts else []
+    quiet = [(starts['snag'][0] + (0 if 'kit' in starts else 5.9), starts['skylight'][0] + starts['skylight'][1]['blast'])] if 'snag' in starts else []
     fr = starts.get('frame')
     if fr:
         quiet.append((fr[0] + fr[1]['blast'] - 1.6, fr[0] + fr[1]['blast'] + 3))       # the music drops out for the slow motion
@@ -109,7 +110,7 @@ def action_score():
             continue
         note = [55, 55, 65.4, 55, 73.4, 65.4, 55, 49][n // 16 % 8]
         add(x, tone(note, beat * .45, (1, .8, .6, .45, .3)) * np.exp(-tt(beat * .45) * 9), .13)
-        if x > starts['kit'][0]:
+        if x > starts.get('kit', (-1,))[0]:
             if n % 4 == 0:
                 add(x, kick, .5)
             if n % 8 == 4:
@@ -120,7 +121,12 @@ def action_score():
             add(x, tone(f, 8.5), .04, 1.5)
     for t0, s in starts.values():
         for name, dt in s.get('sfx', []):
-            x, left = t0 + dt, s['dur'] - dt
+            a, b = s.get('in', 0), s.get('out', s['dur'])
+            if dt < a and name in ('wind', 'fire', 'ring'):
+                dt = a
+            if not a <= dt < b:
+                continue
+            x, left = t0 + dt, b - dt
             if name == 'boom':
                 boom(x, 1.25)
             elif name == 'glass':
