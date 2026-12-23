@@ -231,7 +231,7 @@ function plume(p, x, y, z, n = 14, c = 0x3a3836, vx = .5) {
 }
 const shake = (dt, a = .35) => dt < 0 ? [0, 0] : [a * Math.exp(-dt * 3.2) * Math.sin(dt * 61), a * Math.exp(-dt * 3.2) * Math.sin(dt * 47 + 1)];
 const flashAt = (dt, x, y, z, k = 260) => { flash.position.set(x, y, z); flash.intensity = dt < 0 ? 0 : k * Math.exp(-dt * 5); };
-const cam = (p, l, fov = 45, dt = -1) => { const s = shake(dt); camera.position.set(p[0] + s[0], p[1] + s[1], p[2]); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(l[0] + s[0], l[1] + s[1], l[2]); };
+const cam = (p, l, fov = 45, dt = -1) => { const s = shake(dt, .35 * (FILM.shake ?? 1)); camera.position.set(p[0] + s[0], p[1] + s[1], p[2]); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(l[0] + s[0], l[1] + s[1], l[2]); };
 const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
 function mood(sky, near, far, hs, hg, hk, sc, sk, sp, win = 0) {
   scene.background.set(sky); scene.fog.color.set(sky); scene.fog.near = near; scene.fog.far = far;
@@ -418,7 +418,7 @@ const SHOTS = {
 };
 
 // a film can bring its own shots (raid.json -> raid.js)
-if (FILM.module) (await import('./' + FILM.module)).default({ THREE, scene, camera, hemi, sun, SETS, SHOTS, cast, G, C, box, cyl, ball, person, pose, rx, lam, basic, tex, noise, px, col, plain, rnd, clamp, smooth, lerp, mix, cam, mood, shake, flash, flashAt, lamp, blast, plume, nightWindows, house, REAR, tvCamera, DUSK, wave, CIV, WX, FLOORS, DARKM: basic({ color: 0x0c0806 }) });
+if (FILM.module) (await import('./' + FILM.module)).default({ THREE, scene, camera, hemi, sun, SETS, SHOTS, casts, cast, DAY, G, C, box, cyl, ball, person, pose, rx, lam, basic, tex, noise, px, col, plain, rnd, clamp, smooth, lerp, mix, cam, mood, shake, flash, flashAt, lamp, blast, plume, nightWindows, house, REAR, tvCamera, DUSK, wave, CIV, WX, FLOORS, DARKM: basic({ color: 0x0c0806 }) });
 
 // ---------------------------------------------------------------- 2D overlay: captions, title, clock
 const out = document.getElementById('out'), g2 = out.getContext('2d');
@@ -428,17 +428,25 @@ const DUR = FILM.shots.reduce((a, s) => a + len(s), 0);
 function renderAt(T) {
   let i = 0, t = clamp(T, 0, DUR - 1e-4); while (t >= len(FILM.shots[i])) t -= len(FILM.shots[i++]);
   t += FILM.shots[i].in ?? 0;
-  const s = FILM.shots[i], c = casts[s.id];
-  for (const k in SETS) SETS[k].visible = k === c.set; for (const k in casts) casts[k].g.visible = k === s.id;
+  const s = FILM.shots[i], fn = SHOTS[s.use || s.id], cid = fn.cast || s.use || s.id, c = casts[cid], real = t;
+  t *= s.speed ?? 1;
+  for (const k in SETS) SETS[k].visible = k === c.set; for (const k in casts) casts[k].g.visible = k === cid;
   flash.color.set(0xffb050); lamp.color.set(0xffd090);
-  const ui = SHOTS[s.id](c, t, s) || {};
+  const ui = fn(c, t, s.speed ? { ...s, dur: s.dur * s.speed } : s) || {};
+  t = real;
   renderer.render(scene, camera);
   g2.imageSmoothingEnabled = false; g2.drawImage(gl, 0, 0, 1920, 1080);
-  const black = Math.max(ui.black || 0, i === 0 ? 1 - smooth(0, .8, t) : 0); if (black) { g2.fillStyle = `rgba(0,0,0,${black})`; g2.fillRect(0, 0, 1920, 1080); }
+  const black = Math.max(ui.black || 0, s.fadeIn ? 1 - smooth(0, s.fadeIn, t) : 0, s.fadeOut ? smooth(s.dur - s.fadeOut, s.dur - .1, t) : 0, i === 0 ? 1 - smooth(0, .8, t) : 0); if (black) { g2.fillStyle = `rgba(0,0,0,${black})`; g2.fillRect(0, 0, 1920, 1080); }
   if (s.title && t >= s.title[0] && t < s.title[1]) label(FILM.title, 960, 300, `700 ${FILM.title.length > 17 ? 130 : 150}px 'Pixelify Sans'`, '#fff', 18, 'center', '6px');
+  if (s.heading) {                                           // chapter title
+    const k = smooth(s.heading[0], s.heading[0] + .6, t) * (1 - smooth(s.heading[1] - .6, s.heading[1], t));
+    if (k > 0) { g2.fillStyle = `rgba(0,0,0,${.45 * k})`; g2.fillRect(0, 0, 1920, 1080); g2.globalAlpha = k; label(s.heading[2], 960, 540, "700 130px 'Pixelify Sans'", '#fff', 16, 'center', '8px'); if (s.heading[3]) label(s.heading[3], 960, 640, '700 48px Inter', '#d8d8d8', 10, 'center', '3px'); g2.globalAlpha = 1; }
+  }
+  if (s.clock != null) { const q = Math.floor(s.clock + t), z = (n) => String(n).padStart(2, '0'); label(`${z(q / 3600 | 0)}:${z((q / 60 | 0) % 60)}:${z(q % 60)}`, 1810, 120, '700 56px Inter', '#fff', 11, 'right', '3px'); }
   if (ui.white > .01) { g2.fillStyle = `rgba(255,252,240,${Math.min(1, ui.white)})`; g2.fillRect(0, 0, 1920, 1080); }
   for (const n of (!FILM.clean && ui.notes) || []) {                          // label with a leader line to a 3D point
     const v = new THREE.Vector3(...n.p).project(camera), x = (v.x + 1) * 960, y = (1 - v.y) * 540, X = x + n.dx, Y = y + n.dy;
+    if (n.plain) { label(n.text, x, y, '700 58px Inter', '#fff', 13, 'center', '2px'); continue; }
     for (const [c, w] of [['#000', 11], ['#fff21a', 5]]) { g2.strokeStyle = c; g2.lineWidth = w; g2.beginPath(); g2.moveTo(x, y); g2.lineTo(X, Y); g2.stroke(); g2.fillStyle = c; g2.fillRect(x - w, y - w, w * 2, w * 2); }
     label(n.text, X + (n.dx < 0 ? -14 : 14), Y + 18, `700 ${n.big ? 64 : 54}px Inter`, '#fff', 13, n.dx < 0 ? 'right' : 'left', '2px');
   }

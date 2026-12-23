@@ -273,4 +273,5 @@ export default function (E) {
     cam(mix([-.8, .6, 17.2], [.4, .75, 18.8], smooth(0, 7.5, t)), [0, 2.7, 6], 46);
     return { black: smooth(6.6, 7.4, t), notes: [] };
   };
+  return { sas, at, line, shatter, flames, torch, puffs, beamMat, TOP };
 }

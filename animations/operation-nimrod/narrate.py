@@ -30,15 +30,36 @@ for f in out.glob('*.wav'):
     f.unlink()
 tts = Kokoro(str(MODELS / 'kokoro-v1.0.onnx'), str(MODELS / 'voices-v1.0.bin'))
 late = False
-for s in film['shots']:
-    if not s.get('say'):
-        continue
-    y, sr = tts.create(s['say'], voice=a.voice, speed=a.speed, lang='en-gb')
+
+
+def speak(text, name):
+    y, sr = tts.create(text, voice=a.voice, speed=a.speed, lang='en-gb')
     on = np.where(np.abs(y) > .01)[0]
     y = y[max(0, on[0] - int(.02 * sr)):on[-1] + int(.08 * sr)]
-    sf.write(str(out / f"{s['id']}.wav"), y, sr, subtype='PCM_16')
-    end = s.get('sayAt', .3) + len(y) / sr
-    over = end > s['dur'] - .1
-    late |= over
-    print(f"{s['id']:9} ends {end:5.2f} of {s['dur']:5.2f} s{'   TOO LONG' if over else ''}")
+    sf.write(str(out / f'{name}.wav'), y, sr, subtype='PCM_16')
+    return len(y) / sr
+
+
+for s in film['shots']:
+    if s.get('vo'):                                   # "vo": [[at, text], ...]: lines are pushed later, and the shot made longer, until all fit
+        end = 0
+        for i, line in enumerate(s['vo']):
+            line[0] = round(max(line[0], end + (.45 if i else 0)), 2)
+            end = line[0] + speak(line[1], f"{s['id']}_{i}")
+        s['dur'] = max(s['dur'], round(end + .9, 1))
+        print(f"{s['id']:9} ends {end:5.2f} of {s['dur']:5.2f} s")
+    elif s.get('say'):
+        end = s.get('sayAt', .3) + speak(s['say'], s['id'])
+        over = end > s['dur'] - .1
+        late |= over
+        print(f"{s['id']:9} ends {end:5.2f} of {s['dur']:5.2f} s{'   TOO LONG' if over else ''}")
+if any(s.get('vo') for s in film['shots']):           # save the fitted times, and run the on-screen clock through the shots that show it
+    q = None
+    for s in film['shots']:
+        if s.get('clock') is not None:
+            q = s['clock'] = round(q if q is not None else s['clock'], 1)
+            q += s['dur']
+    head = json.dumps({k: v for k, v in film.items() if k != 'shots'})[:-1]
+    (HERE / f'{NAME}.json').write_text(head + ',\n  "shots": [\n    ' + ',\n    '.join(json.dumps(s, ensure_ascii=False) for s in film['shots']) + '\n  ]\n}\n')
+    print(f"total {sum(s['dur'] for s in film['shots']):.1f} s")
 sys.exit('shorten those lines or lengthen their shots' if late else 0)

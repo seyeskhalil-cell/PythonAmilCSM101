@@ -81,7 +81,7 @@ def steps(a, b, rate, gain=.12):
         add(x + rng.random() * .02, noise(.09, 90, 900) * np.exp(-u * 45), gain * rng.uniform(.6, 1))
 
 
-def action_score():
+def action_score(calm=False):
     """a driving 132 bpm score plus the effects each shot lists under "sfx": [name, seconds into the shot]"""
     beat = 60 / 132
     pre = {'thud': (noise(.4, 40, 500) * np.exp(-tt(.4) * 14) + np.sin(2 * np.pi * 62 * tt(.4)) * np.exp(-tt(.4) * 13), .55),
@@ -105,7 +105,13 @@ def action_score():
     hat = noise(.06, 5000, 12000) * np.exp(-tt(.06) * 70)
     snare = noise(.2, 300, 6000) * np.exp(-tt(.2) * 20)
     last = starts[film['shots'][-1]['id']][0]
-    for n, x in enumerate(np.arange(0, total - 1, beat / 2)):
+    if calm:                                                       # no drums: a slow low pulse under the raid only
+        up = [(t0, t0 + s['dur']) for t0, s in starts.values() if s.get('clock') is not None]
+        for n, x in enumerate(np.arange(up[0][0], up[-1][1], 1.5)):
+            add(x, np.sin(2 * np.pi * (43 * tt(.9) + 2 * (1 - np.exp(-tt(.9) * 14)))) * np.exp(-tt(.9) * 5), .26 if n % 2 == 0 else .15)
+            if n % 4 == 0:
+                add(x, tone([55, 51.9, 49, 51.9][n // 4 % 4], 6.4), .035, 1.4)
+    for n, x in enumerate(np.arange(0, 0 if calm else total - 1, beat / 2)):
         if any(p <= x < q for p, q in quiet) or x > last + 5.4:
             continue
         note = [55, 55, 65.4, 55, 73.4, 65.4, 55, 49][n // 16 % 8]
@@ -120,7 +126,7 @@ def action_score():
         for f in chords[n % 4]:
             add(x, tone(f, 8.5), .04, 1.5)
     for t0, s in starts.values():
-        for name, dt in s.get('sfx', []):
+        for name, dt, *arg in s.get('sfx', []):
             a, b = s.get('in', 0), s.get('out', s['dur'])
             if dt < a and name in ('wind', 'fire', 'ring'):
                 dt = a
@@ -138,6 +144,19 @@ def action_score():
                 add(x, noise(left, 200, 1400), .06, .5)
             elif name == 'fire':
                 add(x, noise(left, 80, 1500) * (.7 + .3 * noise(left, 1, 9)), .14, .3)
+            elif name in ('burst', 'gun'):                         # short aimed burst (submachine gun) / slower return fire
+                for k in range(arg[0] if arg else 3):
+                    add(x + k * (.085 if name == 'burst' else .135), noise(.5, 70, 5200) * np.exp(-tt(.5) * 26) + .5 * noise(.5, 40, 500) * np.exp(-tt(.5) * 8), .62 if name == 'burst' else .5)
+                add(x, noise(1.8, 60, 900) * np.exp(-tt(1.8) * 2.6), .16)
+            elif name == 'muffled':
+                for k in range(arg[0] if arg else 3):
+                    add(x + k * .14, noise(.4, 40, 420) * np.exp(-tt(.4) * 15), .55)
+            elif name == 'walk':                                   # slow, careful footsteps; arg = seconds
+                steps(x, x + (arg[0] if arg else left), 1.7, .16)
+            elif name == 'breath':                                 # through a respirator
+                for y in np.arange(x, x + left - 2.6, 3.1):
+                    add(y, noise(1.1, 500, 2600) * np.sin(np.pi * tt(1.1) / 1.1) ** 2, .05)
+                    add(y + 1.4, noise(1.2, 250, 1500) * np.sin(np.pi * tt(1.2) / 1.2) ** 2, .07)
             elif name == 'steps':
                 steps(x, x + min(left, 1.9), 9, .2)
             else:
@@ -146,7 +165,7 @@ def action_score():
 
 chords = [(55, 110, 130.8), (49, 98, 146.8), (43.65, 87.3, 130.8), (41.2, 82.4, 123.5)]
 if any('sfx' in s for s in film['shots']):
-    action_score()
+    action_score(film.get('score') == 'calm')
 else:
     # music: a slow minor drone that tightens into a pulse from the roof onwards
     at = lambda k: starts[k][0]
@@ -191,16 +210,19 @@ else:
     add(at('lawn'), noise(dur('lawn'), 150, 1800) * (.7 + .3 * np.sin(2 * np.pi * .4 * tt(dur('lawn')))), .06, 1)
 
 # narration from narrate.py, if it has been made: the rest dips under each line
+spoken = []
 vo, duck = np.zeros_like(mix), np.ones_like(mix)
 for k, (t0, s) in starts.items():
-    f = OUT / 'vo' / f'{k}.wav'
-    if not s.get('say') or not f.exists():
+    lines = [(f'{k}_{i}', at_) for i, (at_, _) in enumerate(s.get('vo', []))] or [(k, s.get('sayAt', .3))] * bool(s.get('say'))
+    spoken += [(OUT / 'vo' / f'{n}.wav', t0 + at_) for n, at_ in lines]
+for f, start in spoken:
+    if not f.exists():
         continue
     with wave.open(str(f)) as w:
         y, sr = np.frombuffer(w.readframes(w.getnframes()), '<i2') / 32768, w.getframerate()
     y = np.interp(np.arange(int(len(y) * SR / sr)) * sr / SR, np.arange(len(y)), y)
     y *= .13 / np.sqrt(np.mean(y ** 2))
-    i, r = int((t0 + s.get('sayAt', .3)) * SR), int(.25 * SR)
+    i, r = int(start * SR), int(.25 * SR)
     y = y[:len(vo) - i]
     vo[i:i + len(y)] += y
     j = max(0, i - r)
