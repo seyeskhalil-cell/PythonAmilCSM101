@@ -96,7 +96,25 @@ def steps(a, b, rate, gain=.12):
         add(x + rng.random() * .02, noise(.09, 90, 900) * np.exp(-u * 45), gain * rng.uniform(.6, 1))
 
 
-def action_score(calm=False):
+def first_music():
+    """the first film's music: a slow minor drone that tightens into a pulse from the roof onwards"""
+    at = lambda k: starts[k][0]
+    t0, i = 0.0, 0
+    while t0 < total:
+        for f in chords[i % 4]:
+            add(t0, tone(f, 7.5) * (1 + .15 * np.sin(2 * np.pi * .23 * tt(7.5))), .05, 1.6)
+        t0 += 6
+        i += 1
+    raid, end = at('roof'), at('lawn')
+    for k, x in enumerate(np.arange(raid, end, .25)):
+        u = tt(.2)
+        add(x, tone(55 if k % 8 < 6 else 65.4, .2, (1, .7, .5, .3)) * np.exp(-u * 16), .16 if k % 4 == 0 else .09)
+    for x in np.arange(raid, end, 1.0):
+        u = tt(.4)
+        add(x, np.sin(2 * np.pi * (48 * u + 4 * (1 - np.exp(-u * 25)))) * np.exp(-u * 9), .3)
+
+
+def action_score(calm=False, plain=False):
     """a driving 132 bpm score plus the effects each shot lists under "sfx": [name, seconds into the shot]"""
     beat = 60 / 132
     pre = {'thud': (noise(.4, 40, 500) * np.exp(-tt(.4) * 14) + np.sin(2 * np.pi * 62 * tt(.4)) * np.exp(-tt(.4) * 13), .55),
@@ -120,13 +138,15 @@ def action_score(calm=False):
     hat = noise(.06, 5000, 12000) * np.exp(-tt(.06) * 70)
     snare = noise(.2, 300, 6000) * np.exp(-tt(.2) * 20)
     last = starts[film['shots'][-1]['id']][0]
+    if plain:
+        first_music()
     if calm:                                                       # no drums: a slow low pulse under the raid only
         up = [(t0, t0 + s['dur']) for t0, s in starts.values() if s.get('raid')]
         for n, x in enumerate(np.arange(up[0][0], up[-1][1], 1.5)):
             add(x, np.sin(2 * np.pi * (43 * tt(.9) + 2 * (1 - np.exp(-tt(.9) * 14)))) * np.exp(-tt(.9) * 5), .26 if n % 2 == 0 else .15)
             if n % 4 == 0:
                 add(x, tone([55, 51.9, 49, 51.9][n // 4 % 4], 6.4), .035, 1.4)
-    for n, x in enumerate(np.arange(0, 0 if calm else total - 1, beat / 2)):
+    for n, x in enumerate(np.arange(0, 0 if calm or plain else total - 1, beat / 2)):
         if any(p <= x < q for p, q in quiet) or x > last + 5.4:
             continue
         note = [55, 55, 65.4, 55, 73.4, 65.4, 55, 49][n // 16 % 8]
@@ -137,7 +157,7 @@ def action_score(calm=False):
             if n % 8 == 4:
                 add(x, snare, .2)
             add(x, hat, .05 if n % 2 else .025)
-    for n, x in enumerate(np.arange(0, total, 7.27)):
+    for n, x in enumerate(np.arange(0, 0 if plain else total, 7.27)):
         for f in chords[n % 4]:
             add(x, tone(f, 8.5), .04, 1.5)
     for t0, s in starts.values():
@@ -180,25 +200,11 @@ def action_score(calm=False):
 
 chords = [(55, 110, 130.8), (49, 98, 146.8), (43.65, 87.3, 130.8), (41.2, 82.4, 123.5)]
 if any('sfx' in s for s in film['shots']):
-    action_score(film.get('score') == 'calm')
+    action_score(film.get('score') == 'calm', film.get('score') == 'first')
 else:
-    # music: a slow minor drone that tightens into a pulse from the roof onwards
     at = lambda k: starts[k][0]
     dur = lambda k: starts[k][1]['dur']
-    chords = [(55, 110, 130.8), (49, 98, 146.8), (43.65, 87.3, 130.8), (41.2, 82.4, 123.5)]
-    t0, i = 0.0, 0
-    while t0 < total:
-        for f in chords[i % 4]:
-            add(t0, tone(f, 7.5) * (1 + .15 * np.sin(2 * np.pi * .23 * tt(7.5))), .05, 1.6)
-        t0 += 6
-        i += 1
-    raid, end = at('roof'), at('lawn')
-    for k, x in enumerate(np.arange(raid, end, .25)):
-        u = tt(.2)
-        add(x, tone(55 if k % 8 < 6 else 65.4, .2, (1, .7, .5, .3)) * np.exp(-u * 16), .16 if k % 4 == 0 else .09)
-    for x in np.arange(raid, end, 1.0):
-        u = tt(.4)
-        add(x, np.sin(2 * np.pi * (48 * u + 4 * (1 - np.exp(-u * 25)))) * np.exp(-u * 9), .3)
+    first_music()
 
     # ambience and effects per shot
     add(at('street'), noise(dur('street') + dur('storm'), 60, 700), .05, .8)

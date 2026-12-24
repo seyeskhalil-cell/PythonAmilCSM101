@@ -28,3 +28,6 @@ A shot with `keep` plays only those parts of itself, at `pace` times normal spee
     node render.mjs --film nimrod          # -> out/nimrod/film.mp4
 
 Narrator: ElevenLabs "Jacob L. - Documentary, Factual Narrator", model eleven_v4. The recordings are not in the repo.
+
+`build_story.py` makes the version told like the first film: one short line per shot, no chapters, the first film's music.
+Same steps, with `story` in place of `nimrod` (two recordings: take/1.mp3 and take/2.mp3). `--captions` adds subtitles.

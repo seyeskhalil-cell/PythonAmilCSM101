@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Cuts one recording per chapter (out/nimrod/take/1.mp3 ... 4.mp3) into lines -> out/nimrod/vo/<shot>_<n>.wav
-Picks the pauses that best match the length of each written line.   python split_voice.py   (numpy, ffmpeg)"""
+"""Cuts one recording per chapter (out/<film>/take/1.mp3 ...) into lines -> out/<film>/vo/<shot>_<n>.wav
+Picks the pauses that best match the length of each written line.   python split_voice.py [nimrod|story]   (numpy, ffmpeg)"""
+import importlib
 import subprocess
 import sys
 import wave
@@ -9,12 +10,9 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).parent
-argv, sys.argv = sys.argv, ['x', '--script']
-try:
-    exec((HERE / 'build_nimrod.py').read_text().split("if '--script'")[0])
-finally:
-    sys.argv = argv
-OUT, SR = HERE / 'out' / 'nimrod', 44100
+NAME = sys.argv[1] if len(sys.argv) > 1 else 'nimrod'
+CH = importlib.import_module(f'build_{NAME}').CH
+OUT, SR = HERE / 'out' / NAME, 44100
 (OUT / 'vo').mkdir(parents=True, exist_ok=True)
 for n, chapter in enumerate(CH, 1):
     f = OUT / 'take' / f'{n}.mp3'

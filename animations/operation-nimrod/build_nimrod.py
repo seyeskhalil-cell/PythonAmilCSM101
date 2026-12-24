@@ -11,7 +11,6 @@ import wave
 from pathlib import Path
 
 HERE = Path(__file__).parent
-VO = HERE / 'out' / 'nimrod' / 'vo'
 FULL = {s['id']: s for s in json.loads((HERE / 'full.json').read_text())['shots']}
 
 
@@ -145,45 +144,50 @@ CH = [[
         ('After it, everyone had.', None)], .5, 6),
 ]]
 
-if '--script' in sys.argv:
-    for c in CH:
-        t = '\n\n'.join(x[0] for s in c for x in s[1])
-        print(t, f'\n\n######## {len(t)} characters\n')
-    sys.exit()
 
-# lines that have to wait for something to happen on screen (seconds into the scene)
-WAIT = {('jam', 1): 4.4, ('sky', 1): 5, ('struggle', 1): 7.2, ('hangfire', 1): 4.2, ('stairs', 1): 5.2, ('stairs', 2): 11.6}
-shots, total, slow = [], 0, []
-for n_ch, c in enumerate(CH):
-    for s, lines, pre, post in c:
-        at, vo, caps = pre, [], []
-        for i, (text, cap) in enumerate(lines):
-            f = VO / f"{s['id']}_{i}.wav"
-            with wave.open(str(f)) as w:
-                d = w.getnframes() / w.getframerate()
-            at = max(at, WAIT.get((s['id'], i), 0))
-            vo.append([round(at, 2), text])
-            if cap and '--captions' in sys.argv:
-                caps.append([round(at, 2), round(at + max(d, 2.2) + .3, 2), cap])
-            at += d + .55
-        end = at - .55 + post if lines else 0
-        s = {**s, 'vo': vo, 'caps': caps}
-        if n_ch == 2:
-            s['raid'] = True
-        if 'keep' in s:                                # these run on their own action: slow it down if the voice needs longer
-            n = sum(b - a for a, b in s['keep'])
-            if end > n / s.get('pace', 1):
-                p = round(n / end, 3)
-                slow.append((s['id'], s.get('pace', 1), p))
-                s['pace'] = p
-            total += n / s.get('pace', 1)
-        else:
-            s['dur'] = round(max(end, s.pop('min', 0)), 1)
-            total += s['dur']
-        if s['id'] == 'after':
-            s['heading'] = [round(s['dur'] - 5.4, 1), round(s['dur'] - .9, 1), 'WHO DARES WINS', 'The motto of the SAS']
-            s['sfx'] = [['wind', 0], ['hit', round(s['dur'] - 5.4, 1)]]
-        shots.append(s)
-head = {'title': 'OPERATION NIMROD', 'module': 'nimrod.js', 'fps': 30, 'shake': .18, 'score': 'calm'}
-(HERE / 'nimrod.json').write_text(json.dumps(head)[:-1] + ',\n  "shots": [\n    ' + ',\n    '.join(json.dumps(s, ensure_ascii=False) for s in shots) + '\n  ]\n}\n')
-print(f'{total:.1f} s, {len(shots)} shots; slowed:', slow)
+def build(CH, name, head, raid=lambda n: False):
+    if '--script' in sys.argv:
+        for c in CH:
+            t = '\n\n'.join(x[0] for s in c for x in s[1])
+            print(t, f'\n\n######## {len(t)} characters\n')
+        return
+
+    # lines that have to wait for something to happen on screen (seconds into the scene)
+    WAIT = {('jam', 1): 4.4, ('sky', 1): 5, ('struggle', 1): 7.2, ('hangfire', 1): 4.2, ('stairs', 1): 5.2, ('stairs', 2): 11.6}
+    shots, total, slow = [], 0, []
+    for n_ch, c in enumerate(CH):
+        for s, lines, pre, post in c:
+            at, vo, caps = pre, [], []
+            for i, (text, cap) in enumerate(lines):
+                f = HERE / 'out' / name / 'vo' / f"{s['id']}_{i}.wav"
+                with wave.open(str(f)) as w:
+                    d = w.getnframes() / w.getframerate()
+                at = max(at, WAIT.get((s['id'], i), 0))
+                vo.append([round(at, 2), text])
+                if cap and '--captions' in sys.argv:
+                    caps.append([round(at, 2), round(at + max(d, 2.2) + .3, 2), cap])
+                at += d + .55
+            end = at - .55 + post if lines else 0
+            s = {**s, 'vo': vo, 'caps': caps}
+            if raid(n_ch):
+                s['raid'] = True
+            if 'keep' in s:                                # these run on their own action: slow it down if the voice needs longer
+                n = sum(b - a for a, b in s['keep'])
+                if end > n / s.get('pace', 1):
+                    p = round(n / end, 3)
+                    slow.append((s['id'], s.get('pace', 1), p))
+                    s['pace'] = p
+                total += n / s.get('pace', 1)
+            else:
+                s['dur'] = round(max(end, s.pop('min', 0)), 1)
+                total += s['dur']
+            if s['id'] == 'after' and name == 'nimrod':
+                s['heading'] = [round(s['dur'] - 5.4, 1), round(s['dur'] - .9, 1), 'WHO DARES WINS', 'The motto of the SAS']
+                s['sfx'] = [['wind', 0], ['hit', round(s['dur'] - 5.4, 1)]]
+            shots.append(s)
+    (HERE / f'{name}.json').write_text(json.dumps(head)[:-1] + ',\n  "shots": [\n    ' + ',\n    '.join(json.dumps(s, ensure_ascii=False) for s in shots) + '\n  ]\n}\n')
+    print(f'{total:.1f} s, {len(shots)} shots; slowed:', slow)
+
+
+if __name__ == '__main__':
+    build(CH, 'nimrod', {'title': 'OPERATION NIMROD', 'module': 'nimrod.js', 'fps': 30, 'shake': .18, 'score': 'calm'}, lambda n: n == 2)

@@ -61,4 +61,61 @@ export default function (E) {
     });
     cam(mix([-6.5, 6.4, 9.6], [-1.8, 9.2, 5.4], smooth(0, s.dur, t)), mix([-.4, .9, -.4], [.2, .6, -2.2], smooth(0, s.dur, t)), 46);
   };
+
+  // ============================================================ extra shots for story.json
+  const { ball, cyl } = E, room = (dim) => { mood(0x1a120c, 9, 26, 0xf0d8b0, 0x5a4030, .9 * dim, 0xffe8c0, .7 * dim, [2, 6, 8]); lamp.position.set(0, 3.5, 0); };
+  SHOTS.lock = (c, t, s) => {                               // closer on the constable among the hostages
+    SHOTS.hostages(c, t, s); const L = c.seated[10]; pose(L, 'sit', 0); L.head.rotation.set(.12, .3 * Math.sin(t * .6), 0); c.b.root.position.set(-3.6, 0, 1.1); c.b.root.rotation.y = Math.PI - .5;
+    cam(mix([.9, 1.35, 2.5], [.1, 1.2, 1.7], smooth(0, s.dur, t)), [-1.8, .72, -1.5], 42);
+  };
+  SHOTS.lock.cast = 'hostages';
+  SHOTS.cordon = (c, t, s) => { SHOTS.siege(c, t, { dur: s.dur, day0: 1.12, days: .01 }); cam(mix([-13.5, 1.9, 15.2], [-11, 2.1, 14.6], t / s.dur), mix([-2, 2.6, 7], [-.5, 2.8, 6], t / s.dur), 44); return { day: 2 }; };
+  SHOTS.cordon.cast = 'siege';
+  SHOTS.dawn = (c, t, s) => { SHOTS.siege(c, t, { dur: s.dur, day0: 5.05, days: .01 }); mood(0xb8bcc0, 20, 80, 0xe0e4ec, 0x74706c, 1.5, 0xffe0b8, 1.7, [14, 6, 12], .15); cam(mix([13, 7.5, 25], [9, 6.5, 23.5], t / s.dur), [0, 6, 0], 46); return { day: 6 }; };
+  SHOTS.dawn.cast = 'siege';
+
+  // gunmen around a television
+  cast('tv', 'room', (g) => {
+    const set = G(g, 4.4, .85, -1.6), scr = basic({ color: 0x9fc4d8, fog: false }); set.rotation.y = -.75; box(set, 1.05, .8, .6, 0x4a3020, 0, .4, 0); box(set, .72, .58, .02, scr, -.12, .42, .31); box(set, .14, .5, .02, 0x20201e, .4, .42, .31);
+    const news = G(set, -.12, .42, .33); box(news, .2, .18, .01, 0x2a3a5a, 0, -.19, 0); box(news, .11, .13, .012, 0xc9946c, 0, -.03, 0); box(news, .12, .05, .013, 0x3a2a1c, 0, .05, 0);
+    for (const s of [-1, 1]) box(set, .02, .5, .02, 0xb0b0b0, s * .12, 1.03, 0).rotation.z = -s * .4;
+    return { scr, men: [[1.9, -2.2, 0x5a6040, 0xa03a30], [4.1, .9, 0x3c4a5a, 0xd0c8b0], [.7, -1.5, 0x6a5038, 0x3a3a3a]].map(([x, z, top, scarf]) => { const P = person(g, x, z, { kind: 'gunman', top, scarf }); P.root.rotation.y = Math.atan2(4.4 - x, -1.6 - z); return P; }) };
+  });
+  SHOTS.tv = (c, t, s) => {
+    room(.75); lamp.position.set(3.7, 1.5, -.9); lamp.color.set(0x90c0ff); lamp.intensity = 7 + 1.2 * Math.sin(t * 13) * Math.sin(t * 5); c.scr.color.setHex(Math.sin(t * 9) > .6 ? 0x8fb6cc : 0x9fc4d8);
+    const mad = smooth(s.dur * .5, s.dur * .62, t); c.men.forEach((P, i) => { pose(P, 'stand'); P.head.rotation.y = .08 * Math.sin(t * .7 + i * 2); }); const A = c.men[0]; rx(A.aL, lerp(-.75, -1.7 + .5 * Math.sin(t * 7), mad), lerp(-.75, -.3, mad)); A.body.rotation.x = .1 * mad;
+    cam(mix([-1.4, 2.1, 3.2], [-.5, 1.9, 2.5], smooth(0, s.dur, t)), [3, 1.15, -.9], 44);
+  };
+
+  // soldiers filing into the house next door
+  cast('nextdoor', 'hall', (g) => ({ men: [...Array(6)].map((_, i) => { const P = person(g, 0, 0, { kind: 'sas' }); box(P.aL[1], .22, .3, .55, 0x3f4a34, .02, -.5, 0); P.gun.visible = i % 2 === 0; return P; }) }));
+  SHOTS.nextdoor = (c, t, s) => {
+    mood(0x1c1a18, 7, 30, 0xe8dcc4, 0x5a5044, 1.25, 0xffe8c8, .8, [2, 6, 6]); lamp.position.set(0, 3, -5); lamp.color.set(0xffe0b0); lamp.intensity = 14;
+    c.men.forEach((P, i) => { const z = -7 - i * 1.7 + t * 1.25; P.root.position.set(i % 2 ? .5 : -.5, 0, z); P.root.rotation.y = 0; pose(P, 'walk', t * 6 + i * 1.3); rx(P.aL, .1 * Math.sin(t * 6 + i), -.1); P.aL[0].rotation.z = .1; });
+    cam(mix([1.05, 1.5, 2.6], [.9, 1.6, 3], t / s.dur), [-.15, 1.15, -6], 46);
+  };
+
+  // across the roof at night, laying out the ropes
+  cast('nightroof', 'rear', (g) => {
+    const sky = G(g, 0, 18, -5.5); box(sky, 2.6, .4, 2.6, 0xe0dccf, 0, .2, 0); const gl = cyl(sky, .1, 1.7, .9, 4, basic({ color: 0xffd890 }), 0, .85, 0); gl.rotation.y = Math.PI / 4;
+    return { men: [-2.7, .2, 2.8].map((x) => { const P = person(g, x, 0, { kind: 'sas' }), r = box(g, .06, .06, 1, 0xe8dcb8, x + .45, 18.06, 0), k = cyl(P.aR[1], .2, .2, .1, 8, 0xe8dcb8, 0, -.36, .1); P.gun.visible = false; return { P, x, r, k }; }) };
+  });
+  SHOTS.nightroof = (c, t, s) => {
+    mood(0x101a30, 22, 85, 0x7890c8, 0x2a3040, 1.5, 0xa8c0ff, 1.3, [-8, 14, 10], 1);
+    c.men.forEach((m, i) => { const d = clamp((t - .3 - i * .8) * .8, 0, 3.7), z = -5 + d + (i === 1 ? .6 : 0), on = d > 0 && d < 3.7; m.P.root.position.set(m.x, 18, z); m.P.root.rotation.y = 0; pose(m.P, on ? 'walk' : 'crouch', d * 5.5); if (on) { m.P.body.rotation.x = .75; m.P.body.position.y = .74; m.P.head.rotation.x = -.5; rx(m.P.lL, m.P.lL[0].rotation.x - .6, .8); rx(m.P.lR, m.P.lR[0].rotation.x - .6, .8); } rx(m.P.aR, -.9, -.2); const L = Math.max(.02, d); m.r.scale.z = L; m.r.position.z = z - L / 2 + .2; });
+    cam(mix([-7, 21.4, 3.2], [-5.6, 20.8, 3], smooth(0, s.dur, t)), mix([-.4, 18.5, -3], [.2, 18.4, -1.8], smooth(0, s.dur, t)), 46);
+  };
+
+  // the hostages at night
+  cast('nightroom', 'room', (g) => {
+    for (const x of [-3.2, 3.2]) { box(g, 1.5, 2.4, .02, basic({ color: 0x182238 }), x, 2.1, -3.85); box(g, .07, 2.4, .03, 0x9a968c, x, 2.1, -3.83); }
+    const lampOn = G(g, 4.9, .85, -1.7); cyl(lampOn, .04, .09, .4, 6, 0x8a6a30, 0, .2, 0); cyl(lampOn, .12, .24, .28, 8, basic({ color: 0xffdc98, fog: false }), 0, .5, 0);
+    return { out: [...Array(11)].map((_, i) => person(g, -4.8 + (i % 6) * 1.25 + (i > 5 ? .6 : 0), i > 5 ? -1.6 : -3, i === 8 ? { kind: 'police' } : { top: CIV[(i * 3 + 1) % 8], skin: [0xc9946c, 0xa87850, 0xe0b48c][i % 3], hair: [0x2a1d16, 0x50341e, 0x8a8078][(i * 2) % 3] })), a: person(g, 3.4, .4, { kind: 'gunman', top: 0x5a6040 }) };
+  });
+  SHOTS.nightroom = (c, t, s) => {
+    mood(0x0c0e14, 7, 22, 0x7888b0, 0x2c2624, .75, 0x90a0d0, .35, [-4, 6, 6]); lamp.position.set(4.7, 2, -1.2); lamp.color.set(0xffc880); lamp.intensity = 20;
+    c.out.forEach((P, i) => { pose(P, 'sit', t * .5 + i * 2); for (const [l, q] of [[P.aL, 1], [P.aR, -1]]) { l[0].rotation.set(-1.1, 0, .1 * q); l[1].rotation.set(-.5, 0, -.3 * q); } P.head.rotation.x = .3 + .12 * Math.sin(i * 5) + .03 * Math.sin(t * .8 + i); P.root.rotation.y = .25 * Math.sin(i * 7); });
+    const w = 2.6 + 1.1 * Math.sin(t * .55), dir = Math.cos(t * .55) > 0; c.a.root.position.x = w; c.a.root.rotation.y = dir ? Math.PI / 2 : -Math.PI / 2; pose(c.a, 'walk', t * 3.6);
+    cam(mix([1.2, 1.9, 5.2], [.2, 1.7, 4.6], smooth(0, s.dur, t)), mix([-.6, .9, -2.2], [-1, .8, -2.2], smooth(0, s.dur, t)), 48);
+  };
 }
