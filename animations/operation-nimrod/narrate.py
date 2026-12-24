@@ -7,6 +7,7 @@ Runs offline on the CPU. Models: .claude/kit/models (see README.md). A line that
 """
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -14,7 +15,7 @@ import numpy as np
 import soundfile as sf
 from kokoro_onnx import Kokoro
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(os.environ.get('FILM_DIR') or Path(__file__).parent).resolve()     # FILM_DIR=../another-film reads that film instead
 MODELS = HERE.parents[1] / '.claude' / 'kit' / 'models'
 NAME = sys.argv.pop(1) if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else 'film'
 OUT = HERE / 'out' / ('' if NAME == 'film' else NAME)
