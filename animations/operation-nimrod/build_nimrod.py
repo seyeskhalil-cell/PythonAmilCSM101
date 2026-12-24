@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""The long film: script, captions and scenes -> nimrod.json.   python3 build_nimrod.py [--script]
+"""The long film: script, captions and scenes -> nimrod.json.   python3 build_nimrod.py [--script] [--captions]
 
 Lines are timed from the recorded voice (out/nimrod/vo/<shot>_<n>.wav), so run it again after a new recording.
 --script prints the narration, one block per chapter, for the voice generator.
+--captions adds the yellow subtitles.
 """
 import json
 import sys
@@ -162,7 +163,7 @@ for n_ch, c in enumerate(CH):
                 d = w.getnframes() / w.getframerate()
             at = max(at, WAIT.get((s['id'], i), 0))
             vo.append([round(at, 2), text])
-            if cap:
+            if cap and '--captions' in sys.argv:
                 caps.append([round(at, 2), round(at + max(d, 2.2) + .3, 2), cap])
             at += d + .55
         end = at - .55 + post if lines else 0
