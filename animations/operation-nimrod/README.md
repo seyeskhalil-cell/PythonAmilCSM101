@@ -16,3 +16,15 @@ British voices: bm_george, bm_lewis, bm_daniel, bm_fable, bf_emma, bf_alice, bf_
 
 In `full.json`, `vo` holds several timed lines per shot. `narrate.py` moves lines apart and lengthens shots so they fit.
 A shot with `keep` plays only those parts of itself, at `pace` times normal speed: use these to tighten or loosen a scene.
+
+## The long film with a recorded narrator (`nimrod.json`)
+
+`build_nimrod.py` holds the script, captions and scene list, and writes `nimrod.json`. `nimrod.js` adds three scenes to `full.js`.
+
+    python3 build_nimrod.py --script       # the narration, one block per chapter
+    # record each block as out/nimrod/take/1.mp3 ... 4.mp3
+    python3 split_voice.py                 # cut into lines -> out/nimrod/vo
+    python3 build_nimrod.py                # fit the scenes to the voice
+    node render.mjs --film nimrod          # -> out/nimrod/film.mp4
+
+Narrator: ElevenLabs "Jacob L. - Documentary, Factual Narrator", model eleven_v4. The recordings are not in the repo.

@@ -359,7 +359,7 @@ const SHOTS = {
     cam(mix([4.4, 2.5, 6], [1, 1.9, 5.4], smooth(0, s.dur, t)), mix([-.5, .9, -2.6], [-1.2, .8, -2.6], smooth(0, s.dur, t)), 46);
   },
   siege(c, t, s) {
-    const day = t / s.dur * 5.99, f = day % 1, n = smooth(.3, .5, f) * (1 - smooth(.85, 1, f));      // six days race by
+    const day = (s.day0 ?? 0) + t / s.dur * (s.days ?? 5.99), f = day % 1, n = smooth(.3, .5, f) * (1 - smooth(.85, 1, f));      // six days race by
     const lp = (a, b) => new THREE.Color(a).lerp(new THREE.Color(b), n);
     mood(lp(0xa9c0cc, 0x101728), 25, 95, lp(0xe4ecf4, 0x6078a8), lp(0x7a7468, 0x20242e), lerp(1.7, 1, n), lp(0xfff0d0, 0x90a8e0), lerp(2, .6, n), [Math.cos(f * 6.28) * 14, 12, 12], n);
     wave(t); c.cops.forEach((P, i) => { pose(P, 'stand'); P.head.rotation.y = .5 * Math.sin(t * 1.3 + i * 2); });
