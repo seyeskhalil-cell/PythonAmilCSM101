@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""The long film: script, captions and scenes -> nimrod.json.   python3 build_nimrod.py [--script] [--captions]
+"""The long film: script, captions and scenes -> nimrod.json.   python3 build_nimrod.py [--script] [--captions | --subtitles]
 
 Lines are timed from the recorded voice (out/nimrod/vo/<shot>_<n>.wav), so run it again after a new recording.
 --script prints the narration, one block per chapter, for the voice generator.
---captions adds the yellow subtitles.
+--captions adds short yellow summaries, --subtitles the spoken words, a phrase at a time.
 """
 import json
+import re
 import sys
 import wave
 from pathlib import Path
+
+import numpy as np
 
 HERE = Path(__file__).parent
 FULL = {s['id']: s for s in json.loads((HERE / 'full.json').read_text())['shots']}
@@ -145,6 +148,44 @@ CH = [[
 ]]
 
 
+def subtitles(text, wav, at):
+    """[[from, to, phrase], ...]: the line split at its commas and full stops, each change placed on the nearest pause in the recording"""
+    for a, b in (('S.A.S.', 'SAS'), ('nineteen twenty-three', '19:23')):
+        text = text.replace(a, b)
+    if text.endswith('SAS'):
+        text += '.'
+    parts = []
+    for p in re.findall(r'[^,.]+(?:[,.]+|$)', text):
+        p = p.strip()
+        if parts and (len(parts[-1]) + len(p) < 44 or len(p) < 9) and not parts[-1].endswith('.'):
+            parts[-1] += ' ' + p
+        else:
+            parts.append(p)
+    out = []
+    for p in parts:                                    # still too long for one line: break near the middle, before a joining word if there is one
+        if len(p) > 50:
+            cut = [m.start() for m in re.finditer(' ', p)]
+            c = min(cut, key=lambda i: abs(i - len(p) / 2) - (12 if re.match(r' (and|in|into|set|on|of|to|with|until|above|inside|outside|at|down|across)\b', p[i:]) else 0))
+            out += [p[:c], p[c + 1:]]
+        else:
+            out.append(p)
+    with wave.open(str(wav)) as w:
+        sr, y = w.getframerate(), np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(float)
+    h = sr // 100
+    e = np.sqrt((y[:len(y) // h * h].reshape(-1, h) ** 2).mean(1))
+    on = np.where(e > np.percentile(e, 90) * .06)[0]
+    gaps = [((a + b) / 200, (b - a) / 100) for a, b in zip(on[:-1], on[1:]) if b - a > 6]
+    a, b, n = on[0] / 100, on[-1] / 100, sum(map(len, out))
+    t, done = [a], 0
+    for p in out[:-1]:
+        done += len(p)
+        x = a + (b - a) * done / n
+        near = [g for g in gaps if abs(g[0] - x) < .9 and g[0] > t[-1] + .4]
+        t.append(max(near, key=lambda g: min(g[1], .5) * 3 - abs(g[0] - x))[0] if near else x)
+    t.append(b + .35)
+    return [[round(at + t[i], 2), round(at + t[i + 1], 2), p] for i, p in enumerate(out)]
+
+
 def build(CH, name, head, raid=lambda n: False):
     if '--script' in sys.argv:
         for c in CH:
@@ -164,7 +205,9 @@ def build(CH, name, head, raid=lambda n: False):
                     d = w.getnframes() / w.getframerate()
                 at = max(at, WAIT.get((s['id'], i), 0))
                 vo.append([round(at, 2), text])
-                if cap and '--captions' in sys.argv:
+                if '--subtitles' in sys.argv:
+                    caps += subtitles(text, f, at)
+                elif cap and '--captions' in sys.argv:
                     caps.append([round(at, 2), round(at + max(d, 2.2) + .3, 2), cap])
                 at += d + .55
             end = at - .55 + post if lines else 0

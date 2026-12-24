@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The full film made the way the first one was: the story straight through, one short line per shot. -> story.json
-Uses the timing code in build_nimrod.py.   python3 build_story.py [--script] [--captions]"""
+Uses the timing code in build_nimrod.py.   python3 build_story.py [--script] [--captions | --subtitles]"""
 from build_nimrod import build, old
 
 W = ['wind', 0]
