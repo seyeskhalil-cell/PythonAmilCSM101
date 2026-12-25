@@ -22,10 +22,10 @@ export default function (E) {
   function lock(g, x = 0, z = 0) {
     const P = face(person(g, x, z, { kind: 'police' }), { skin: 0xd6a27c }), b = P.body, cloth = 0x1c2a4a;
     box(b, .43, .3, .27, 0x9fb0c8, 0, .12, 0); box(b, .44, .06, .29, 0x14110f, 0, .03, 0); box(b, .07, .06, .02, 0xc8ccd4, 0, .03, .15);
-    box(b, .45, .34, .3, cloth, 0, .42, 0); box(b, .46, .34, .04, cloth, 0, -.02, -.15);
+    P.cloth = [box(b, .45, .34, .3, cloth, 0, .42, 0), box(b, .46, .34, .04, cloth, 0, -.02, -.15)];
     const gun = G(b, .12, .03, .165); box(gun, .1, .17, .05, 0x5a3418, 0, -.05, 0); box(gun, .05, .11, .045, 0x8a5a30, .035, .075, .012).rotation.z = -.35; box(gun, .06, .05, .05, 0x3a3e46, -.015, .045, .01); box(gun, .02, .03, .03, 0x6a7078, -.035, .085, 0);
     P.flap = [-1, 1].map((s) => { const f = G(b, s * .228, .27, .2); box(f, .222, .5, .025, cloth, -s * .111, -.23, 0); if (s > 0) for (const y of [-.04, -.18, -.32]) box(f, .025, .025, .012, 0xd8dce4, -.2, y, .016); return f; });
-    for (const y of [.36, .5]) box(b, .025, .025, .012, 0xd8dce4, 0, y, .155);
+    for (const y of [.36, .5]) P.cloth.push(box(b, .025, .025, .012, 0xd8dce4, 0, y, .155));
     const r = G(b, .15, .5, .165); box(r, .07, .11, .04, 0x14161a); box(r, .015, .12, .015, 0x14161a, .022, .1, 0); P.red = box(r, .016, .016, .012, basic({ color: 0xff3020, fog: false }), -.018, .035, .024);
     P.open = (k) => { P.flap[1].rotation.y = 1.9 * k; }; return P;
   }
@@ -154,4 +154,5 @@ export default function (E) {
     hand([lerp(-.75, 1.65, k), lerp(.95, 1.15, k), lerp(2.1, 2.75, k)], [lerp(-.55, 1.75, k), lerp(.72, .95, k), -.3], 40, t, .6);
     return { black: smooth(s.dur - .1, s.dur, t) };
   };
+  E.kit = { ...E.kit, at, hand, face, lock, mean, civ, den, knees, breathe, scenes, stand, sitL, face2 };
 }

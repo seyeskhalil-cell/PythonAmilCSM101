@@ -208,6 +208,13 @@ def action_score(calm=False, plain=False):
                     add(x + k * .14, noise(.4, 40, 420) * np.exp(-tt(.4) * 15), .55)
             elif name == 'walk':                                   # slow, careful footsteps; arg = seconds
                 steps(x, x + (arg[0] if arg else left), 1.7, .16)
+            elif name == 'phone':                                  # an old telephone bell: two short rings
+                for y in (0, .62):
+                    u = tt(.42)
+                    add(x + y, (np.sin(2 * np.pi * 1330 * u) + .7 * np.sin(2 * np.pi * 1690 * u)) * (np.sin(2 * np.pi * 22 * u) > -.2) * np.minimum(1, (.42 - u) * 12), .075)
+            elif name == 'drill':                                  # a slow hand-drill, through brick
+                d = min(arg[0] if arg else left, left)
+                add(x, noise(d, 180, 900) * (.55 + .45 * np.sin(2 * np.pi * 6.5 * tt(d))), .11, .12)
             elif name == 'breath':                                 # through a respirator
                 for y in np.arange(x, x + left - 2.6, 3.1):
                     add(y, noise(1.1, 500, 2600) * np.sin(np.pi * tt(1.1) / 1.1) ** 2, .05)

@@ -251,4 +251,5 @@ export default function (E) {
   SHOTS.after = (c, t, s) => { mood(0xb4bfc4, 25, 100, 0xe0e6ea, 0x74726c, 1.6, 0xfff2dc, 1.5, [8, 14, 12]); for (const P of [c.P, c.Q]) { pose(P, 'stand'); P.head.rotation.y = .15 * Math.sin(t * .4 + P.root.position.x); } cam(mix([3.8, 2.4, 15.5], [1.5, 5.4, 23], smooth(0, s.dur, t)), mix([0, 4.2, 0], [0, 7, 0], smooth(0, s.dur, t)), 46); };
   SHOTS.court = (c, t, s) => { mood(0x9aa4aa, 16, 60, 0xc4ccd2, 0x5c5c60, 1.45, 0xe4e8ec, .9, [6, 12, 10]); wave(t * .4); cam(mix([-2.6, 1.9, 9], [-1.2, 1.9, 7.4], t / s.dur), [0, 2, 0], 44); };
   SHOTS.court.cast = 'door';
+  E.kit = { aim, stroll, lie, fallK, muzzle, shots, fire, glow, mark, INSIDE, EVE, sas, torch, flames, puffs };
 }
