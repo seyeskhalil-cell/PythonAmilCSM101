@@ -114,6 +114,23 @@ def first_music():
         add(x, np.sin(2 * np.pi * (48 * u + 4 * (1 - np.exp(-u * 25)))) * np.exp(-u * 9), .3)
 
 
+def tense_music():
+    """for lock.json: low drone, and a tight pulse only in shots with "beat" (its value is the strength); silence is left on purpose"""
+    t0, i = 0.0, 0
+    while t0 < total:
+        for f in chords[i % 4][:2]:
+            add(t0, tone(f, 7.5) * (1 + .25 * np.sin(2 * np.pi * .31 * tt(7.5))), .035, 1.6)
+        t0 += 6
+        i += 1
+    for x0, s in starts.values():
+        g = s.get('beat', 0)
+        for k, x in enumerate(np.arange(x0, x0 + s['dur'] - .05, .21) if g else []):
+            add(x, tone([55, 55, 65.4, 55, 55, 82.4, 65.4, 51.9][k // 4 % 8], .19, (1, .8, .6, .4)) * np.exp(-tt(.19) * 15), g * (.17 if k % 4 == 0 else .08))
+            if k % 4 == 0:
+                u = tt(.35)
+                add(x, np.sin(2 * np.pi * (46 * u + 5 * (1 - np.exp(-u * 28)))) * np.exp(-u * 10), .42 * g)
+
+
 def action_score(calm=False, plain=False):
     """a driving 132 bpm score plus the effects each shot lists under "sfx": [name, seconds into the shot]"""
     beat = 60 / 132
@@ -128,6 +145,7 @@ def action_score(calm=False, plain=False):
            'ring': (np.sin(2 * np.pi * 3700 * tt(3)) * np.exp(-tt(3) * 1.3), .06),
            'hit': (np.sin(2 * np.pi * (44 * tt(2) + 5 * (1 - np.exp(-tt(2) * 12)))) * np.exp(-tt(2) * 2.4) + .3 * noise(2, 60, 2500) * np.exp(-tt(2) * 6), .7),
            'heart': (np.sin(2 * np.pi * 52 * tt(.3)) * np.exp(-tt(.3) * 14), .55),
+           'tock': (np.sin(2 * np.pi * 820 * tt(.12)) * np.exp(-tt(.12) * 60) + noise(.12, 300, 2500) * np.exp(-tt(.12) * 90), .3),
            'riser': (noise(1.9, 300, 4000) * (tt(1.9) / 1.9) ** 2, .28),
            'down': (np.sin(2 * np.pi * np.cumsum(260 * np.exp(-tt(1.4) * 2.6) + 30) / SR) * np.exp(-tt(1.4) * 1.6), .4)}
     quiet = [(starts['snag'][0] + (0 if 'kit' in starts else 5.9), starts['skylight'][0] + starts['skylight'][1]['blast'])] if 'snag' in starts else []
@@ -138,7 +156,9 @@ def action_score(calm=False, plain=False):
     hat = noise(.06, 5000, 12000) * np.exp(-tt(.06) * 70)
     snare = noise(.2, 300, 6000) * np.exp(-tt(.2) * 20)
     last = starts[film['shots'][-1]['id']][0]
-    if plain:
+    if plain and film['score'] == 'tense':
+        tense_music()
+    elif plain:
         first_music()
     if calm:                                                       # no drums: a slow low pulse under the raid only
         up = [(t0, t0 + s['dur']) for t0, s in starts.values() if s.get('raid')]
@@ -200,7 +220,7 @@ def action_score(calm=False, plain=False):
 
 chords = [(55, 110, 130.8), (49, 98, 146.8), (43.65, 87.3, 130.8), (41.2, 82.4, 123.5)]
 if any('sfx' in s for s in film['shots']):
-    action_score(film.get('score') == 'calm', film.get('score') == 'first')
+    action_score(film.get('score') == 'calm', film.get('score') in ('first', 'tense'))
 else:
     at = lambda k: starts[k][0]
     dur = lambda k: starts[k][1]['dur']
@@ -242,7 +262,7 @@ for f, start in spoken:
     with wave.open(str(f)) as w:
         y, sr = np.frombuffer(w.readframes(w.getnframes()), '<i2') / 32768, w.getframerate()
     y = np.interp(np.arange(int(len(y) * SR / sr)) * sr / SR, np.arange(len(y)), y)
-    y *= .13 / np.sqrt(np.mean(y ** 2))
+    y *= (.13 / np.sqrt(np.mean(y ** 2))) ** (.75 if film.get('score') == 'tense' else 1)      # tense: whispers stay a little quieter
     i, r = int(start * SR), int(.25 * SR)
     y = y[:len(vo) - i]
     vo[i:i + len(y)] += y
