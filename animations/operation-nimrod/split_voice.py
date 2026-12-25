@@ -24,7 +24,9 @@ for n, chapter in enumerate(CH, 1):
     e = np.sqrt((y[:len(y) // h * h].reshape(-1, h).astype(float) ** 2).mean(1))
     loud = e > max(60, np.percentile(e, 90) * .035)
     on = np.where(loud)[0]
-    gaps = [(a, b) for a, b in zip(on[:-1], on[1:]) if b - a > 22]              # pauses over .22 s
+    gaps = [(a, b) for a, b in zip(on[:-1], on[1:]) if b - a > 15]              # pauses over .15 s
+    skip = [x for m, x in getattr(importlib.import_module(f'build_{NAME}'), 'SKIP', []) if m == n]          # pauses inside a line, never a cut
+    gaps = [g for g in gaps if not any(abs(g[0] / 100 - x) < .05 for x in skip)]
     pts = [(on[0], on[0])] + gaps + [(on[-1], on[-1])]
     say = np.array([len(t) + 9 * (t.count('.') - 1 + t.count(',') * .5) for _, t in names], float)
     rate = (on[-1] - on[0]) / (say.sum() + 9 * len(say))
