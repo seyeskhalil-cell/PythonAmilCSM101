@@ -60,9 +60,25 @@ export default function (E) {
   scenes('hide', (c, t, s) => { sitL(c, t); for (const [l, q] of [[c.L.aL, 1], [c.L.aR, -1]]) { l[0].rotation.set(-.75, 0, .1 * q); l[1].rotation.set(-1.35, 0, -1.1 * q); } const m = M(s, 1); c.L.look(t < m ? 0 : t < m + 1 ? -1 : 1, t + .7, .7); c.L.head.rotation.set(.16, t < m ? 0 : t < m + 1 ? -.22 : .22, 0); hand(mix([.5, .95, -1.1], [.28, .95, -1.6], smooth(0, s.dur, t)), [0, .88, -3], 34, t, .5); });
   scenes('flap', (c, t, s) => { const m = M(s, 1); stand(c.L, 0, -2.9, -.1, t); const k = smooth(m - .3, m + 1.1, t); c.L.open(.95 * (1 - k)); rx(c.L.aL, lerp(-.42, -.5, k), lerp(-.75, -1.05, k)); c.L.aL[0].rotation.z = lerp(.25, -.1, k); lamp.position.set(.9, 1.3, -1.5); lamp.intensity = 5 * (1 - .45 * k); hand(mix([.34, 1, -1.95], [.4, 1.02, -1.75], smooth(0, s.dur, t)), [.11, .9, -2.75], 34, t, .4); });
 
-  scenes('thumb', (c, t, s) => {                                               // the YouTube thumbnail: his face, the open coat, the man behind him
-    stand(c.L, .25, -2.2, -.12, t); c.L.open(1); c.L.look(-.9, .6, -1.3); c.L.head.rotation.set(.02, -.12, 0); rx(c.L.aL, -.42, -.75); c.L.aL[0].rotation.z = .3; c.n.forEach((P) => P.root.visible = false);
-    stand(c.A, -.95, -3, .35, t); c.A.look(.7, .5, 1.4); c.A.head.rotation.y = .3; lamp.position.set(1.2, 1.9, -.6); lamp.intensity = 9; hand([-.05, 1.3, .15], [-.12, 1.33, -2.4], 40, 0, 0);
+  const jack = () => {                                                         // a Union Jack, drawn flat
+    const v = document.createElement('canvas'); v.width = 600; v.height = 360; const x = v.getContext('2d'), L = (w, k, ...p) => { x.lineWidth = w; x.strokeStyle = k; for (const [q, r, u, z] of p) { x.beginPath(); x.moveTo(q, r); x.lineTo(u, z); x.stroke(); } };
+    x.fillStyle = '#0a2a80'; x.fillRect(0, 0, 600, 360); L(74, '#ffffff', [0, 0, 600, 360], [0, 360, 600, 0]);
+    for (const [q, r, dx, dy] of [[0, 0, -10, 12], [600, 360, 10, -12], [0, 360, 10, 12], [600, 0, -10, -12]]) L(24, '#d01028', [q + dx, r + dy, 300 + dx, 180 + dy]);
+    L(120, '#ffffff', [300, 0, 300, 360], [0, 180, 600, 180]); L(72, '#d01028', [300, 0, 300, 360], [0, 180, 600, 180]);
+    const t = new E.THREE.CanvasTexture(v); t.colorSpace = E.THREE.SRGBColorSpace; return t;
+  };
+  scenes('thumb', (c, t, s) => {                                               // the YouTube thumbnail: the gunman watching, the open coat, the SAS at the window
+    const g = c.L.root.parent;
+    if (!c.th) {
+      const w = G(g, 1.02, 1.62, -3.36), sky = box(w, 1.15, 1.9, .02, basic({ color: 0xff9a3c, fog: false })), S = sas(g, 0, 0, true);
+      for (const q of [-.6, .6]) box(w, .09, 2, .1, 0xe8dcc0, q, 0, .03); for (const q of [-.98, .98]) box(w, 1.28, .09, .1, 0xe8dcc0, 0, q, .03);
+      const f = new E.THREE.Mesh(new E.THREE.PlaneGeometry(1.5, .9, 12, 1), new E.THREE.MeshBasicMaterial({ map: jack(), fog: false })); f.position.set(-.82, 2.02, -3.3); g.add(f); const P = f.geometry.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, .05 * Math.sin(P.getX(i) * 7));
+      const rope = box(g, .03, 2, .03, 0xd8c8a0, 1.02, 2.9, -3.05); c.th = { S, rope };
+    }
+    stand(c.L, .1, -2.05, -.05, t); c.L.open(1); c.L.look(-.9, .6, -1.3); c.L.head.rotation.set(.02, -.12, 0); rx(c.L.aL, -.42, -.75); c.L.aL[0].rotation.z = .12; c.n.forEach((P) => P.root.visible = false);
+    stand(c.A, -.82, -2.75, .35, t); c.A.look(.7, .5, 1.4); c.A.head.rotation.y = .3;
+    const S = c.th.S; at(S, 1.02, .52, -2.95, -.35); aim(S, 0, 0); S.aL[0].rotation.z = 0; for (const l of [S.lL, S.lR]) if (l) rx(l, -.9, 1.2);
+    lamp.position.set(.6, 2.1, -.4); lamp.intensity = 12; E.hemi.intensity *= 1.35; hand([.05, 1.32, -.12], [.05, 1.36, -2.4], 40, 0, 0);
   });
   // ---------------------------------------------------------------- "take it off"
   const HOT = (k = 1) => { den(1.12 * k); lamp.color.set(0xffa850); };
