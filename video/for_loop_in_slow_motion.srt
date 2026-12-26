@@ -1,0 +1,208 @@
+1
+00:00:00,000 --> 00:00:01,660
+Here are four grades.
+
+2
+00:00:01,680 --> 00:00:02,950
+What's the average?
+
+3
+00:00:03,640 --> 00:00:06,150
+You'd add them up, and divide by four.
+
+4
+00:00:06,200 --> 00:00:10,110
+Easy. But with four hundred grades, you'd want some help.
+
+5
+00:00:10,840 --> 00:00:13,550
+In Python, that help is a for loop.
+
+6
+00:00:13,800 --> 00:00:16,150
+Let's run one in slow motion.
+
+7
+00:00:16,780 --> 00:00:19,330
+First, we put the grades in a list.
+
+8
+00:00:19,420 --> 00:00:23,570
+Then we make a variable called total, and start it at zero.
+
+9
+00:00:23,660 --> 00:00:25,570
+Think of it as an empty jar.
+
+10
+00:00:26,300 --> 00:00:27,490
+Now, the loop.
+
+11
+00:00:27,820 --> 00:00:31,160
+This line says: take the next item from the list,
+
+12
+00:00:31,180 --> 00:00:34,530
+call it grade, and run the indented line below.
+
+13
+00:00:35,540 --> 00:00:38,490
+First time around, grade is ninety.
+
+14
+00:00:38,720 --> 00:00:40,620
+Zero plus ninety...
+
+15
+00:00:40,640 --> 00:00:42,950
+so total is ninety.
+
+16
+00:00:43,180 --> 00:00:47,330
+That's the end of the indented part, so Python jumps back up.
+
+17
+00:00:48,260 --> 00:00:50,570
+Now grade is eighty-five.
+
+18
+00:00:50,700 --> 00:00:53,890
+Total becomes one hundred seventy-five.
+
+19
+00:00:54,680 --> 00:00:56,910
+Again. Ninety-two.
+
+20
+00:00:57,140 --> 00:00:59,210
+Two hundred sixty-seven.
+
+21
+00:00:59,840 --> 00:01:01,020
+Once more.
+
+22
+00:01:01,040 --> 00:01:02,390
+Eighty-one.
+
+23
+00:01:02,620 --> 00:01:04,610
+Three hundred forty-eight.
+
+24
+00:01:05,340 --> 00:01:06,600
+Back to the top...
+
+25
+00:01:06,620 --> 00:01:08,450
+and there's nothing left to take.
+
+26
+00:01:08,780 --> 00:01:12,760
+So the loop ends, and Python moves on to the first line that isn't
+
+27
+00:01:12,780 --> 00:01:13,850
+indented.
+
+28
+00:01:14,380 --> 00:01:17,080
+Three hundred forty-eight, divided by four,
+
+29
+00:01:17,100 --> 00:01:18,560
+is eighty-seven.
+
+30
+00:01:18,580 --> 00:01:20,050
+That's our average.
+
+31
+00:01:21,220 --> 00:01:22,810
+Now, a challenge.
+
+32
+00:01:22,900 --> 00:01:24,730
+I'm going to move one line.
+
+33
+00:01:25,060 --> 00:01:28,250
+Total equals zero goes inside the loop.
+
+34
+00:01:28,340 --> 00:01:29,650
+What will it print?
+
+35
+00:01:29,780 --> 00:01:32,130
+Pause here, and take a guess.
+
+36
+00:01:36,420 --> 00:01:39,120
+It prints twenty point two five.
+
+37
+00:01:39,140 --> 00:01:41,640
+That's lower than every grade in the list,
+
+38
+00:01:41,660 --> 00:01:42,970
+so something is wrong.
+
+39
+00:01:43,800 --> 00:01:44,670
+Here's why.
+
+40
+00:01:44,920 --> 00:01:49,390
+The reset is indented now, so it runs every time around.
+
+41
+00:01:49,480 --> 00:01:52,940
+The jar gets emptied before each grade goes in.
+
+42
+00:01:52,960 --> 00:01:56,430
+Only the last one, eighty-one, survives.
+
+43
+00:01:57,360 --> 00:02:00,350
+So for every line, ask one question.
+
+44
+00:02:00,780 --> 00:02:04,050
+Should this happen once, or every time?
+
+45
+00:02:04,540 --> 00:02:07,560
+Once, before the loop: set things up.
+
+46
+00:02:07,580 --> 00:02:11,560
+Every time, inside the loop: do the repeated work.
+
+47
+00:02:11,580 --> 00:02:14,770
+Once, after the loop: use the result.
+
+48
+00:02:15,440 --> 00:02:18,150
+And that pattern does more than averages.
+
+49
+00:02:18,240 --> 00:02:21,820
+Change the middle, and the same loop can count passing grades,
+
+50
+00:02:21,840 --> 00:02:23,830
+or find the highest score.
+
+51
+00:02:24,700 --> 00:02:26,290
+Now it's your turn.
+
+52
+00:02:26,380 --> 00:02:30,290
+Type this in, change one line, and see what happens.
+
