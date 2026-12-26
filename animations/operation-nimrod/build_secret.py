@@ -10,7 +10,7 @@ RAW = []
 def lines(text):
     RAW[-1].extend(x.strip() for x in text.split('|') if x.strip())
     return [(re.sub(r'\s*\[[^]]*\]\s*', ' ', x).strip(), None) for x in text.split('|') if x.strip()]
-SKIP = [(3, 9.42), (5, 9.49)]
+SKIP = [(4, 9.42), (6, 9.49)]
 AIR = .3                                              # extra silence after every shot: Jacob reads quickly
 def one(i, text, pre=.15, post=.35, **k):
     return ({'id': i, 'sfx': [], **k}, lines(text), pre, post + AIR)
@@ -21,6 +21,12 @@ CH = []
 def chapter(f):
     RAW.append([]); CH.append([x for x in f()])
     return f
+
+@chapter
+def you():                                             # the title's promise, spoken straight to the viewer
+    yield one('you1', "[serious] You're a policeman.", .4, .1, use='p_eyes', sfx=[['hit', 0], W])
+    yield one('you2', "You're a hostage.", .25, .3, use='missed', sfx=[['hit', 0]])
+    yield one('you3', "[tense] And under your coat... there's a gun they haven't found.", .3, .7, use='reveal', sfx=[['hit', .7], *HB])
 
 @chapter
 def hook():
