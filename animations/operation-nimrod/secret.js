@@ -60,6 +60,15 @@ export default function (E) {
   scenes('hide', (c, t, s) => { sitL(c, t); for (const [l, q] of [[c.L.aL, 1], [c.L.aR, -1]]) { l[0].rotation.set(-.75, 0, .1 * q); l[1].rotation.set(-1.35, 0, -1.1 * q); } const m = M(s, 1); c.L.look(t < m ? 0 : t < m + 1 ? -1 : 1, t + .7, .7); c.L.head.rotation.set(.16, t < m ? 0 : t < m + 1 ? -.22 : .22, 0); hand(mix([.5, .95, -1.1], [.28, .95, -1.6], smooth(0, s.dur, t)), [0, .88, -3], 34, t, .5); });
   scenes('flap', (c, t, s) => { const m = M(s, 1); stand(c.L, 0, -2.9, -.1, t); const k = smooth(m - .3, m + 1.1, t); c.L.open(.95 * (1 - k)); rx(c.L.aL, lerp(-.42, -.5, k), lerp(-.75, -1.05, k)); c.L.aL[0].rotation.z = lerp(.25, -.1, k); lamp.position.set(.9, 1.3, -1.5); lamp.intensity = 5 * (1 - .45 * k); hand(mix([.34, 1, -1.95], [.4, 1.02, -1.75], smooth(0, s.dur, t)), [.11, .9, -2.75], 34, t, .4); });
 
+  scenes('avatar', (c, t, s) => {                                              // the channel picture: a gas mask in a blazing doorway
+    const g = c.L.root.parent;
+    if (!c.av) {
+      const w = G(g, 0, 1.6, -3.2); box(w, 6, 5, .02, basic({ color: 0x140a08, fog: false }), 0, 0, -.1); box(w, 1.5, 3.4, .02, basic({ color: 0xff7a1a, fog: false }), 0, 0, 0); box(w, .95, 3.4, .02, basic({ color: 0xffc04a, fog: false }), 0, 0, .03);
+      c.av = sas(g, 0, 0, true);
+    }
+    for (const P of [c.L, c.A, c.B, c.back, ...c.n]) if (P) (P.root || P).visible = false;
+    at(c.av, 0, 0, -2.3, -.22); aim(c.av, 0, 0); lamp.position.set(-.9, 2.3, -.9); lamp.intensity = 7; hand([0, 1.62, -.75], [0, 1.6, -2.3], 40, 0, 0);
+  });
   const jack = () => {                                                         // a Union Jack, drawn flat
     const v = document.createElement('canvas'); v.width = 600; v.height = 360; const x = v.getContext('2d'), L = (w, k, ...p) => { x.lineWidth = w; x.strokeStyle = k; for (const [q, r, u, z] of p) { x.beginPath(); x.moveTo(q, r); x.lineTo(u, z); x.stroke(); } };
     x.fillStyle = '#0a2a80'; x.fillRect(0, 0, 600, 360); L(74, '#ffffff', [0, 0, 600, 360], [0, 360, 600, 0]);
